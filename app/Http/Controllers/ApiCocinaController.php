@@ -30,7 +30,9 @@ class ApiCocinaController extends Controller
                 ->filter(function ($detalle) {
                     // Excluir bebidas solamente de la respuesta de cocina.
                     if ($detalle->producto) {
-                        return (int) $detalle->producto->fk_id_categoria !== 4;
+                        return !self::esBebida(
+                            $detalle->producto->categoria?->categoria
+                        );
                     }
 
                     // Conservar los combos.
@@ -141,7 +143,15 @@ class ApiCocinaController extends Controller
 
         foreach ($datos['items'] as $item) {
             $producto = DB::table('productos')
-                ->where('nombre', trim($item['producto']))
+                ->leftJoin('categoria', function ($join) {
+                    $join->on('productos.fk_id_categoria', '=', 'categoria.id')
+                        ->whereNull('categoria.deleted_at');
+                })
+                ->where('productos.nombre', trim($item['producto']))
+                ->select(
+                    'productos.id',
+                    'categoria.categoria as nombre_categoria'
+                )
                 ->first();
 
                    if (!$producto) {
@@ -151,7 +161,7 @@ class ApiCocinaController extends Controller
                 ], 422);
             }
 
-            if ((int) $producto->fk_id_categoria !== 4) {
+            if (!self::esBebida($producto->nombre_categoria)) {
                 $soloBebidas = false;
             }
             
@@ -210,5 +220,10 @@ foreach ($detalles as $detalle) {
             'id_pedido' => $idPedido,
             'total' => $total,
         ], 201);
+    }
+
+    private static function esBebida(?string $nombreCategoria): bool
+    {
+        return mb_strpos(mb_strtolower(trim($nombreCategoria ?? '')), 'bebida') !== false;
     }
 }

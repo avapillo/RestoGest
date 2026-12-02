@@ -46,19 +46,16 @@ pedidos 1 ---- * detalle_pedido
 - `detalle_pedido.fk_id_pedido` apunta a `pedidos.id_pedido`.
 - La eliminación de un pedido elimina en cascada sus detalles.
 
-### DetallePedido a Producto y Combo
+### DetallePedido a Producto
 
-Cada detalle puede representar un producto, un combo o ambos campos según el flujo de carga.
+Cada detalle representa un producto.
 
 ```text
 detalle_pedido * ---- 1 productos
-detalle_pedido * ---- 1 combos
 ```
 
 - `DetallePedido::producto()` utiliza `belongsTo`.
-- `DetallePedido::combo()` utiliza `belongsTo`.
 - `detalle_pedido.fk_id_producto` apunta a `productos.id`.
-- `detalle_pedido.fk_id_combo` apunta a `combos.id`.
 
 ### Categoria a Productos
 

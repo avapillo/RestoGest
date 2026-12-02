@@ -16,7 +16,6 @@ Su trabajo general es:
 |---|---|
 | `ProductoController` | CRUD de productos e imágenes. |
 | `CategoriaController` | CRUD de categorías y control de productos asociados. |
-| `ComboController` | CRUD de combos. |
 | `SeccionController` | CRUD de secciones del restaurante. |
 | `MesasController` | Gestiona mesas, pedidos, pagos y modificaciones de pedidos. |
 | `UsuariosController` | CRUD de usuarios y roles. |

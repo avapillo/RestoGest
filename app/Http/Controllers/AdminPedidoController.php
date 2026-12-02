@@ -14,7 +14,7 @@ class MesasController extends Controller
         // 'with' hace la consulta optimizada (Eager Loading)
 
 
-        $pedidos = Pedido::with(['detalles.producto', 'detalles.combo', 'mesa'])
+        $pedidos = Pedido::with(['detalles.producto', 'mesa'])
                     ->orderBy('created_at', 'desc')
                     ->get();
 
@@ -24,7 +24,7 @@ class MesasController extends Controller
     // Muestra una sola tarjeta/pedido por ID
     public function show($id)
     {
-        $pedido = Pedido::with(['detalles.producto', 'detalles.combo', 'mesa'])
+        $pedido = Pedido::with(['detalles.producto', 'mesa'])
                     ->findOrFail($id);
 
         return view('interfaz_mesa', compact('pedido'));

@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use App\Models\Categoria;
-use App\Models\Combo;
 use App\Models\DetallePedido;
 use App\Models\CajaEstado;
 use App\Models\Pedido;
@@ -25,7 +24,6 @@ public function mostrarMesas(Request $request)
     $secciones = Seccion::all();
     $categorias = Categoria::all();
     $productos = Producto::orderBy('nombre')->get();
-    $combos = Combo::orderBy('combo')->get();
     $tiposPago = DB::table('tipo_pago')->orderBy('tipo_pago')->get();
     $pedidosPendientes = static fn ($query) => $query->sinCobrar();
 
@@ -34,7 +32,6 @@ public function mostrarMesas(Request $request)
         'pedidos' => $pedidosPendientes,
         'pedidos.estado',
         'pedidos.detalles.producto',
-        'pedidos.detalles.combo'
     ]);
 
     if ($seccionSeleccionada !== 'todas' && !empty($seccionSeleccionada)) {
@@ -43,7 +40,7 @@ public function mostrarMesas(Request $request)
 
     $mesas = $query->get();
 
-    return view('interfaz_mesa', compact('mesas', 'secciones', 'seccionSeleccionada', 'categorias', 'productos', 'combos', 'tiposPago'));
+    return view('interfaz_mesa', compact('mesas', 'secciones', 'seccionSeleccionada', 'categorias', 'productos', 'tiposPago'));
 }
 
 public function registrarMesa(Request $request)
@@ -82,7 +79,6 @@ public function mostrarOrdenesPedidos(Request $request){
         'pedidos' => $pedidosPendientes,
         'pedidos.estado',
         'pedidos.detalles.producto',
-        'pedidos.detalles.combo',
     ]);
 
     if ($seccionSeleccionada !== 'todas' && !empty($seccionSeleccionada)) {
@@ -470,7 +466,6 @@ public function listarApi()
                 ->with([
                     'estado',
                     'detalles.producto',
-                    'detalles.combo'
                 ])
                 ->orderBy('id_pedido');
         }
@@ -540,7 +535,6 @@ public function pedidosPendientesApi($idMesa)
     $pedidos = Pedido::with([
         'estado',
         'detalles.producto',
-        'detalles.combo',
     ])
         ->where('fk_id_mesa', $idMesa)
         ->sinCobrar()
@@ -578,8 +572,6 @@ public function pedidosPendientesApi($idMesa)
 
                 if ($detalle->producto) {
                     $nombre = $detalle->producto->nombre;
-                } elseif ($detalle->combo) {
-                    $nombre = $detalle->combo->combo;
                 }
 
                 return [

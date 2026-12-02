@@ -25,7 +25,7 @@ El nombre de cada archivo comienza normalmente con una fecha y hora. Laravel usa
 Las migraciones de este proyecto crean y modifican tablas relacionadas con:
 
 - **Usuarios y acceso:** `usuarios`, `rol_usuario`, `usuario_roles` y `personal_access_tokens`.
-- **Catálogo y atención:** `categoria`, `productos`, `combos`, `seccion` y `mesas`.
+- **Catálogo y atención:** `categoria`, `productos`, `seccion` y `mesas`.
 - **Pedidos:** `pedidos`, `detalle_pedido`, `estados` y `tipo_pago`.
 - **Caja y finanzas:** `caja_estado`, `historial_caja`, `registro_pago` y `registro_gasto`.
 - **Clientes y pendientes:** `clientes` y `pendientes`.

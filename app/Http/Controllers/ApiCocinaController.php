@@ -20,7 +20,6 @@ class ApiCocinaController extends Controller
             'mesa',
             'estado',
             'detalles.producto.categoria',
-            'detalles.combo',
         ]) 
         ->whereIn('fk_id_estado', [1, 2, 3])
         ->orderBy('hora_pedido', 'desc')
@@ -35,19 +34,17 @@ class ApiCocinaController extends Controller
                         );
                     }
 
-                    // Conservar los combos.
                     return true;
                 })
                 ->values()
                 ->map(function ($detalle) {
                     $nombre = $detalle->producto->nombre
-                        ?? $detalle->combo->combo
-                        ?? ('Combo #' . $detalle->fk_id_combo);
+                        ?? $detalle->descripcion
+                        ?? 'Producto';
 
                     return [
                         'id_detalle' => $detalle->id_detalle,
                         'fk_id_producto' => $detalle->fk_id_producto,
-                        'fk_id_combo' => $detalle->fk_id_combo,
                         'nombre' => $nombre,
                         'producto' => $nombre,
                         'imagen' => $detalle->producto->imagen ?? null,
@@ -205,7 +202,6 @@ foreach ($detalles as $detalle) {
                 DB::table('detalle_pedido')->insert([
                     'fk_id_pedido' => $id,
                     'fk_id_producto' => $detalle['id_producto'],
-                    'fk_id_combo' => null,
                     'cantidad' => $detalle['cantidad'],
                     'subtotal' => $detalle['subtotal'],
                     'descripcion' => $detalle['descripcion'],

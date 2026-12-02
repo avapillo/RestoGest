@@ -12,7 +12,6 @@ class DetallePedido extends Model
     protected $fillable = [
         'fk_id_pedido',
         'fk_id_producto',
-        'fk_id_combo',
         'cantidad',
         'subtotal',
         'precio_unitario',
@@ -27,10 +26,5 @@ class DetallePedido extends Model
     public function producto()
     {
         return $this->belongsTo(Producto::class, 'fk_id_producto', 'id');
-    }
-
-    public function combo()
-    {
-        return $this->belongsTo(Combo::class, 'fk_id_combo', 'id');
     }
 }

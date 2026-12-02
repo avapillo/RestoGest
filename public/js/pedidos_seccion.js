@@ -31,7 +31,7 @@ document.querySelectorAll('.btn-filtro').forEach(boton => {
       if (contenedorDetalles) {
         contenedorDetalles.innerHTML = '';
         detalles.forEach((item) => {
-          const nombreItem = item.producto ? item.producto.nombre : (item.combo ? item.combo.combo : 'Ítem');
+          const nombreItem = item.producto ? item.producto.nombre : 'Ítem';
           const tr = document.createElement('tr');
           tr.innerHTML = `
             <td>${nombreItem}</td>

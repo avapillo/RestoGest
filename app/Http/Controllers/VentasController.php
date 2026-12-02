@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Categoria;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class VentasController extends Controller
 {
@@ -104,23 +103,10 @@ class VentasController extends Controller
                     'producto.nombre as producto_nombre',
                 ]);
 
-            $tieneCombos = Schema::hasColumn('detalle_pedido', 'fk_id_combo');
-
-            if ($tieneCombos) {
-                $detalles->addSelect('detalle.fk_id_combo');
-            }
-
-            if ($tieneCombos && Schema::hasTable('combos')) {
-                $detalles->leftJoin('combos as combo', 'combo.id', '=', 'detalle.fk_id_combo')
-                    ->addSelect('combo.combo as combo_nombre');
-            }
-
             $productos = $detalles->get()->map(function ($detalle) {
-                $comboId = $detalle->fk_id_combo ?? null;
                 $nombre = $detalle->producto_nombre
-                    ?? ($detalle->combo_nombre ?? null)
                     ?? $detalle->descripcion
-                    ?? ($comboId !== null ? 'Combo '.$comboId : 'Producto');
+                    ?? 'Producto';
 
                 $cantidad = (int) ($detalle->cantidad ?? 0);
                 $precio = $detalle->precio_unitario;

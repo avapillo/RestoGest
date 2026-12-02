@@ -26,7 +26,7 @@ class PendientesController extends Controller
     {
         $nombre = trim((string) $request->input('nombre', ''));
         $request->merge(['nombre' => $nombre]);
-
+        // Validación de los datos ingresados
         $datos = $request->validate([
             'nombre' => ['required', 'string', 'max:150', 'regex:/^\p{L}[\p{L}\p{M}]*(?: \p{L}[\p{L}\p{M}]*)*$/u'],
             'monto' => ['required', 'numeric', 'min:0.01', 'max:99999999.99'],
@@ -36,7 +36,7 @@ class PendientesController extends Controller
             'nombre.regex' => 'El nombre solo puede contener letras y espacios.',
             'dni_ultimos_4.regex' => 'Ingresá exactamente 4 dígitos numéricos.',
         ]);
-
+         // Validación adicional para el DNI si se proporciona
         DB::transaction(function () use ($datos, $nombre): void {
             if (! empty($datos['cliente_id'])) {
                 $cliente = Cliente::findOrFail($datos['cliente_id']);

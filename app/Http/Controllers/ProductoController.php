@@ -25,6 +25,7 @@ class ProductoController extends Controller
                 ->get();
         }
 
+        // Retorn a la vista con los productos y categorías
         return view('interfaz_producto', compact('productos', 'categorias', 'categoriaSeleccionada'));
     }
 

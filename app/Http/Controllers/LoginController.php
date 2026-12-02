@@ -72,6 +72,7 @@ class LoginController extends Controller
             ->withInput($request->only('gmail'));
     }
 
+
     // Cerrar Sesión
     public function logout(Request $request)
     {

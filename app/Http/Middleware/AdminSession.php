@@ -32,6 +32,6 @@ class AdminSession
             return response()->json(['mensaje' => 'Solo usuarios con rol Admin pueden ingresar.'], 403);
         }
 
-        return redirect()->route('login')->with('error', 'Solo usuarios con rol Admin pueden ingresar.');
-    }
+      return redirect()->route('login')->with('error', 'Solo usuarios con rol Admin pueden ingresar.');
+  }
 }

@@ -104,7 +104,7 @@
       // Tomamos el último pedido activo registrado en la mesa
       $ultimoPedido = $mesa->pedidos->last();
       $itemsEditables = $ultimoPedido?->detalles
-        ->filter(fn ($detalle) => $detalle->fk_id_producto)
+        ->filter(fn ($detalle) => $detalle->fk_id_producto && $detalle->producto)
         ->map(fn ($detalle) => [
           'fk_id_categoria' => $detalle->producto->fk_id_categoria,
           'fk_id_producto' => $detalle->fk_id_producto,

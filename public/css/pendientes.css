@@ -267,6 +267,7 @@
     margin: 0;
 }
 
+.pendientes-btn-cobrar,
 .pendientes-btn-editar,
 .pendientes-btn-eliminar {
     display: inline-flex;
@@ -281,6 +282,14 @@
     font-size: 0.84rem;
     font-weight: 650;
     cursor: pointer;
+}
+
+.pendientes-btn-cobrar {
+    background: #16a34a;
+}
+
+.pendientes-btn-cobrar:hover {
+    background: #15803d;
 }
 
 .pendientes-btn-editar {
@@ -398,6 +407,13 @@
 
 .pendientes-modal-contenido .grupo-campo input {
     height: 43px;
+}
+
+.pendientes-ayuda-cobro {
+    margin: -4px 0 0;
+    color: #64748b;
+    font-size: 0.85rem;
+    line-height: 1.5;
 }
 
 .pendientes-modal-acciones {

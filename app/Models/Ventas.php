@@ -20,7 +20,7 @@ class Ventas extends Model
     ];
 
     protected $casts = [
-        'monto' => 'decimal:0',
+        'monto' => 'decimal:2',
         'fecha_pago' => 'date',
     ];
 

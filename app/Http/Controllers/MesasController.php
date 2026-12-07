@@ -24,7 +24,10 @@ public function mostrarMesas(Request $request)
     $secciones = Seccion::all();
     $categorias = Categoria::all();
     $productos = Producto::orderBy('nombre')->get();
-    $tiposPago = DB::table('tipo_pago')->orderBy('tipo_pago')->get();
+    $tiposPago = DB::table('tipo_pago')
+        ->where('tipo_pago', '!=', 'Cobro Pendiente')
+        ->orderBy('tipo_pago')
+        ->get();
     $pedidosPendientes = static fn ($query) => $query->sinCobrar();
 
     $query = Mesas::with([

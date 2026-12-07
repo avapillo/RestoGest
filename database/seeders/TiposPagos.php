@@ -13,7 +13,13 @@ class TiposPagos extends Seeder
      */
     public function run(): void
     {
-        foreach (['Efectivo', 'Tarjeta de Crédito', 'Tarjeta de Débito', 'Transferencia'] as $tipoPago) {
+        foreach ([
+            'Efectivo',
+            'Tarjeta de Crédito',
+            'Tarjeta de Débito',
+            'Transferencia',
+            'Cobro Pendiente',
+        ] as $tipoPago) {
             DB::table('tipo_pago')->updateOrInsert(
                 ['tipo_pago' => $tipoPago],
                 ['tipo_pago' => $tipoPago]

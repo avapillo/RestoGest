@@ -209,6 +209,14 @@
 
                                 <td data-label="Acciones">
                                     <div class="pendientes-acciones">
+                                        <button
+                                            type="button"
+                                            class="pendientes-btn-cobrar btn-cobrar-pendiente"
+                                            data-url="{{ route('pendientes.cobrar', $pendiente->id) }}"
+                                            data-nombre="{{ $pendiente->cliente->nombre }}"
+                                            data-monto="{{ $pendiente->monto }}">
+                                            💰 Cobrar
+                                        </button>
 
                                         <button
                                             type="button"
@@ -298,6 +306,41 @@
                 </button>
             </div>
 
+        </form>
+    </div>
+</div>
+
+<div id="modalCobrarPendiente" class="pendientes-modal" hidden>
+    <div class="pendientes-modal-contenido" role="dialog" aria-modal="true" aria-labelledby="tituloCobrarPendiente">
+        <h2 id="tituloCobrarPendiente">Cobrar pendiente</h2>
+        <form id="formCobrarPendiente" method="POST">
+            @csrf
+
+            <p id="clienteCobroPendiente"></p>
+
+            <div class="grupo-campo">
+                <label for="montoCobroPendiente">Monto a cobrar ($)</label>
+                <input
+                    type="number"
+                    id="montoCobroPendiente"
+                    name="monto"
+                    min="0.01"
+                    step="0.01"
+                    required>
+            </div>
+
+            <p class="pendientes-ayuda-cobro">
+                El cobro se registrará en Control de Ventas como “Cobro Pendiente”. Podés ingresar un monto parcial.
+            </p>
+
+            <div class="pendientes-modal-acciones">
+                <button type="button" id="btnCancelarCobroPendiente" class="pendientes-btn-cancelar">
+                    Cancelar
+                </button>
+                <button type="submit" class="pendientes-btn-agregar">
+                    Confirmar cobro
+                </button>
+            </div>
         </form>
     </div>
 </div>

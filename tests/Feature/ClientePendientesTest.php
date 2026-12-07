@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Middleware\AdminSession;
+use App\Models\CajaEstado;
 use App\Models\Cliente;
 use App\Models\Pendiente;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
@@ -103,4 +105,83 @@ test('busca por nombre parcial o DNI exacto y ordena por fecha de movimiento', f
         ->assertJsonCount(2, 'resultados')
         ->assertJsonPath('resultados.0.monto', '200.00')
         ->assertJsonPath('resultados.1.monto', '100.00');
+});
+
+test('cobra parcialmente un pendiente y lo registra en ventas como Cobro Pendiente', function () {
+    $cliente = Cliente::create([
+        'nombre' => 'Ana Pérez',
+        'dni_ultimos_4' => '0042',
+    ]);
+    $pendiente = Pendiente::create([
+        'nombre' => $cliente->nombre,
+        'cliente_id' => $cliente->id,
+        'monto' => 1000,
+        'fecha_registro' => now(),
+    ]);
+    CajaEstado::create([
+        'abierta' => true,
+        'monto_actual' => 50,
+    ]);
+    $tipoPagoId = DB::table('tipo_pago')
+        ->where('tipo_pago', 'Cobro Pendiente')
+        ->value('id');
+
+    $this->withoutMiddleware(AdminSession::class)
+        ->get(route('pendientes.index'))
+        ->assertOk()
+        ->assertSee('Cobrar pendiente')
+        ->assertSee('Cobro Pendiente');
+
+    $this->post(route('pendientes.cobrar', $pendiente->id), [
+        'monto' => '250.50',
+    ])->assertRedirect(route('pendientes.index'));
+
+    $this->assertDatabaseHas('pendientes', [
+        'id' => $pendiente->id,
+        'monto' => '749.50',
+    ]);
+    $this->assertDatabaseHas('registro_pago', [
+        'monto' => '250.50',
+        'fk_tipo_pago' => $tipoPagoId,
+    ]);
+    $this->assertDatabaseHas('caja_estado', [
+        'abierta' => true,
+        'monto_actual' => '300.50',
+    ]);
+
+    $this->getJson('/api/ventas')
+        ->assertOk()
+        ->assertJsonPath('data.0.monto', 250.5)
+        ->assertJsonPath('data.0.metodo_pago', 'Cobro Pendiente');
+});
+
+test('no permite cobrar más que el saldo pendiente', function () {
+    $cliente = Cliente::create(['nombre' => 'Ana Pérez']);
+    $pendiente = Pendiente::create([
+        'nombre' => $cliente->nombre,
+        'cliente_id' => $cliente->id,
+        'monto' => 100,
+        'fecha_registro' => now(),
+    ]);
+    CajaEstado::create([
+        'abierta' => true,
+        'monto_actual' => 50,
+    ]);
+
+    $this->withoutMiddleware(AdminSession::class)
+        ->from(route('pendientes.index'))
+        ->post(route('pendientes.cobrar', $pendiente->id), [
+            'monto' => '100.01',
+        ])
+        ->assertSessionHasErrors('monto');
+
+    $this->assertDatabaseHas('pendientes', [
+        'id' => $pendiente->id,
+        'monto' => '100.00',
+    ]);
+    $this->assertDatabaseCount('registro_pago', 0);
+    $this->assertDatabaseHas('caja_estado', [
+        'abierta' => true,
+        'monto_actual' => '50.00',
+    ]);
 });

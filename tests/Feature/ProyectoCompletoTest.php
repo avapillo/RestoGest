@@ -912,11 +912,23 @@ test('la búsqueda de ventas filtra por parámetros y pagina los resultados', fu
 
 test('la página de ventas carga los tipos de pago y los controles de búsqueda', function () {
     DB::table('tipo_pago')->insert(['tipo_pago' => 'Efectivo']);
+    $cobroPendienteId = DB::table('tipo_pago')->insertGetId(['tipo_pago' => 'Cobro Pendiente']);
+    DB::table('registro_pago')->insert([
+        'monto' => 1800,
+        'fk_tipo_pago' => $cobroPendienteId,
+        'fecha_pago' => now()->toDateString(),
+    ]);
+
+    $this->get('/Mesas')
+        ->assertOk()
+        ->assertSee('<option value="" selected>Seleccionar medio de pago</option>', false)
+        ->assertDontSee('<option value="'.$cobroPendienteId.'">Cobro Pendiente</option>', false);
 
     $this->get('/Ventas')
         ->assertOk()
         ->assertViewIs('interfaz_ventas')
         ->assertSee('Efectivo')
+        ->assertSee('Cobro Pendiente')
         ->assertSee('id="filtrosVentas"', false)
         ->assertSee('name="fk_tipo_pago"', false)
         ->assertSee('name="fecha_desde"', false)
@@ -929,6 +941,11 @@ test('la página de ventas carga los tipos de pago y los controles de búsqueda'
         ->assertDontSee('Cierres de caja')
         ->assertDontSee('data-historial-api-url=', false)
         ->assertSee('js/ventas.js');
+
+    $this->getJson('/api/ventas')
+        ->assertOk()
+        ->assertJsonPath('data.0.monto', 1800)
+        ->assertJsonPath('data.0.metodo_pago', 'Cobro Pendiente');
 });
 
 test('el detalle de una venta muestra su mesa, sección y productos cobrados', function () {

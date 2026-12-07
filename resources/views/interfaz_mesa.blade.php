@@ -526,7 +526,7 @@ $totalConsumoMesa += $subtotalItem;
         <div class="grupo-campo">
           <label for="fk_tipo_pago">Medio de pago:</label>
           <select id="fk_tipo_pago" name="fk_tipo_pago" class="select-categoria" required>
-            <option value="">Seleccionar medio de pago</option>
+            <option value="" selected>Seleccionar medio de pago</option>
             @foreach ($tiposPago as $tipoPago)
               <option value="{{ $tipoPago->id }}">{{ $tipoPago->tipo_pago }}</option>
             @endforeach

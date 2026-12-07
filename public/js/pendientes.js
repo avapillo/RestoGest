@@ -284,3 +284,37 @@ document.addEventListener('keydown', event => {
         cerrarModalPendiente();
     }
 });
+
+const modalCobrarPendiente = document.getElementById('modalCobrarPendiente');
+const formularioCobrarPendiente = document.getElementById('formCobrarPendiente');
+const montoCobroPendiente = document.getElementById('montoCobroPendiente');
+
+document.querySelectorAll('.btn-cobrar-pendiente').forEach(button => {
+    button.addEventListener('click', function () {
+        formularioCobrarPendiente.action = this.dataset.url;
+        montoCobroPendiente.max = this.dataset.monto;
+        montoCobroPendiente.value = this.dataset.monto;
+        document.getElementById('clienteCobroPendiente').textContent =
+            `Cliente: ${this.dataset.nombre} · Saldo: ${formatAmount(this.dataset.monto)}`;
+        modalCobrarPendiente.hidden = false;
+        montoCobroPendiente.focus();
+    });
+});
+
+function cerrarModalCobroPendiente() {
+    modalCobrarPendiente.hidden = true;
+}
+
+document.getElementById('btnCancelarCobroPendiente').addEventListener('click', cerrarModalCobroPendiente);
+
+modalCobrarPendiente.addEventListener('click', event => {
+    if (event.target === modalCobrarPendiente) {
+        cerrarModalCobroPendiente();
+    }
+});
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !modalCobrarPendiente.hidden) {
+        cerrarModalCobroPendiente();
+    }
+});

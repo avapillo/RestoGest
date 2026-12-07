@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CajaEstado;
 use App\Models\Cliente;
 use App\Models\Pendiente;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use LogicException;
 
 class PendientesController extends Controller
 {
@@ -118,6 +120,73 @@ class PendientesController extends Controller
 
         return redirect()->route('pendientes.index')
             ->with('status', 'Registro modificado correctamente.');
+    }
+
+    public function cobrar(Request $request, int $id)
+    {
+        $datos = $request->validate([
+            'monto' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:99999999.99'],
+        ]);
+
+        $saldoRestanteCentavos = DB::transaction(function () use ($datos, $id): int {
+            $caja = CajaEstado::query()->lockForUpdate()->first();
+
+            if (!$caja || !$caja->abierta) {
+                throw ValidationException::withMessages([
+                    'monto' => 'Debe abrir la caja antes de cobrar un pendiente.',
+                ]);
+            }
+
+            $pendiente = Pendiente::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+            $montoCentavos = (int) round((float) $datos['monto'] * 100);
+            $saldoCentavos = (int) round((float) $pendiente->monto * 100);
+
+            if ($montoCentavos > $saldoCentavos) {
+                throw ValidationException::withMessages([
+                    'monto' => 'El cobro no puede superar el saldo pendiente.',
+                ]);
+            }
+
+            $tipoPagoId = DB::table('tipo_pago')
+                ->where('tipo_pago', 'Cobro Pendiente')
+                ->value('id');
+
+            if ($tipoPagoId === null) {
+                throw new LogicException('No está configurado el tipo de pago Cobro Pendiente.');
+            }
+
+            if ($caja->id_registro_inicio === null) {
+                $caja->update([
+                    'id_registro_inicio' => DB::table('registro_pago')->max('id_registro') ?? 0,
+                ]);
+            }
+
+            DB::table('registro_pago')->insert([
+                'monto' => number_format($montoCentavos / 100, 2, '.', ''),
+                'fk_tipo_pago' => $tipoPagoId,
+                'fecha_pago' => now()->toDateString(),
+            ]);
+
+            $saldoRestanteCentavos = $saldoCentavos - $montoCentavos;
+
+            if ($saldoRestanteCentavos === 0) {
+                $pendiente->delete();
+            } else {
+                $pendiente->update([
+                    'monto' => number_format($saldoRestanteCentavos / 100, 2, '.', ''),
+                ]);
+            }
+
+            $caja->increment('monto_actual', number_format($montoCentavos / 100, 2, '.', ''));
+
+            return $saldoRestanteCentavos;
+        });
+
+        $status = $saldoRestanteCentavos === 0
+            ? 'Pendiente cobrado por completo.'
+            : 'Cobro registrado. Saldo restante: $'.number_format($saldoRestanteCentavos / 100, 2, ',', '.');
+
+        return redirect()->route('pendientes.index')->with('status', $status);
     }
 
     // Eliminar un pendiente

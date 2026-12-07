@@ -83,4 +83,6 @@ Route::post('/Pendientes/guardar', [PendientesController::class, 'store'])->name
 
 Route::put('/Pendientes/{id}/modificar', [PendientesController::class, 'update'])->name('pendientes.update');
 
+Route::post('/Pendientes/{id}/cobrar', [PendientesController::class, 'cobrar'])->name('pendientes.cobrar');
+
 Route::delete('/Pendientes/{id}/eliminar', [PendientesController::class, 'destroy'])->name('pendientes.destroy');

@@ -1,3 +1,6 @@
+// Variables y elementos del DOM
+
+// Estos son botones utilizados para abrir las grillas de registro de cliente y movimiento, y para cerrar los modales.
 const altaForm = document.getElementById('formNuevoRegistro');
 const nombreInput = document.getElementById('nombre');
 const clienteIdInput = document.getElementById('cliente_id');
@@ -56,6 +59,7 @@ function renderMatches(clients, nombre) {
         matchesPanel.append(card);
     });
 
+    // Verifica ya ay un cliente con el mismo nombre y permite registrar los ultimos 4 numeros del DNI para diferenciarlo.
     const createButton = document.createElement('button');
     createButton.type = 'button';
     createButton.className = 'pendientes-btn-nuevo-homonimo';
@@ -170,6 +174,7 @@ if (altaForm) {
     });
 }
 
+// Búsqueda de clientes y movimientos
 const searchForm = document.getElementById('formBuscarClientes');
 const searchInput = document.getElementById('busquedaCliente');
 const searchResults = document.getElementById('resultadosBusqueda');
@@ -248,6 +253,7 @@ if (searchForm) {
     });
 }
 
+// Botones de edicion de pendientes.
 const modalPendiente = document.getElementById('modalEditarPendiente');
 const formularioEditar = document.getElementById('formEditarPendiente');
 

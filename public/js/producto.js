@@ -33,11 +33,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const inputEditarCategoriaNombre = document.getElementById('edit_categoria_nombre');
   const btnCerrarEditarCategoria = document.getElementById('btnCerrarEditarCategoria');
 
+  // Muestra un mensaje de carga mientras se obtienen las categorías desde el servidor
   const cargarCategorias = async () => {
     if (!listaCategorias) return;
 
     listaCategorias.innerHTML = '<p class="cargando-categorias">Cargando categorías...</p>';
 
+    // try de control de errores para la carga de categorías
     try {
       const response = await fetch(listaCategorias.dataset.url, {
         headers: { 'X-Requested-With': 'XMLHttpRequest' }

@@ -1,5 +1,7 @@
+// Inicializa los modales, formularios y controles cuando el HTML está disponible.
 document.addEventListener('DOMContentLoaded', () => {
 
+    // Botones que abren y cierran el modal de registro de producto
   const botonesAbrirModalPedido = document.querySelectorAll('.btn-tomar-pedido');
   const btnCerrarModalPedido = document.getElementById('btnCerrarModal');
   const modalProducto = document.getElementById('modalProducto');
@@ -19,6 +21,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const botonesCobrar = [...document.querySelectorAll('.btn-pedido-cobrar')];
 
+  /**
+   * Consulta si la caja está abierta y sincroniza los controles de pedidos y cobros.
+   * La URL y la respuesta JSON dependen del elemento HTML `avisoCajaPedidos`
+   * (`data-url`) y del contrato del backend, que debe entregar `abierta`.
+   *
+   * @returns {Promise<boolean>} Indica si la caja está abierta.
+   */
   const actualizarEstadoCaja = async () => {
     const botonesDePedido = [...botonesAbrirModalPedido, ...botonesCobrar];
     botonesDePedido.forEach(boton => {
@@ -76,6 +85,13 @@ botonesCobrar.forEach(boton => {
   const inputEditarSeccionId = document.getElementById('edit_seccion_id');
   const inputEditarSeccionNombre = document.getElementById('edit_seccion_nombre');
 
+  /**
+   * Obtiene y muestra las secciones dentro del modal correspondiente.
+   * La URL y el fragmento HTML devuelto dependen del elemento `listaSecciones`
+   * y de la respuesta del backend.
+   *
+   * @returns {Promise<void>}
+   */
   const cargarSecciones = async () => {
     if (!listaSecciones) return;
 
@@ -118,6 +134,12 @@ botonesCobrar.forEach(boton => {
     btnCerrarEditarSeccion.addEventListener('click', () => modalEditarSeccion.classList.add('hidden'));
   }
 
+  /**
+   * Deja el formulario con una sola fila vacía y restablece sus controles.
+   * La fila inicial y sus selectores deben existir en el HTML.
+   *
+   * @returns {void}
+   */
   const limpiarFilasPedido = () => {
     if (!listaProductosPedido) return;
 
@@ -138,6 +160,12 @@ botonesCobrar.forEach(boton => {
     actualizarFilas();
   };
 
+  /**
+   * Muestra u oculta las acciones para agregar o quitar filas de productos.
+   *
+   * @param {boolean} visible Indica si las acciones deben mostrarse.
+   * @returns {void}
+   */
   const configurarAccionesProductosPedido = (visible) => {
     if (!listaProductosPedido) return;
     listaProductosPedido
@@ -147,6 +175,13 @@ botonesCobrar.forEach(boton => {
       });
   };
 
+  /**
+   * Prepara el formulario y el modal reutilizados para registrar un pedido nuevo.
+   * Restablece sus datos y cambia la acción del formulario a la URL de creación
+   * definida en el HTML (`data-create-url`).
+   *
+   * @returns {void}
+   */
   const prepararNuevoPedido = () => {
     if (!formPedido) return;
 
@@ -209,6 +244,8 @@ if (btnAgregarPedidoDesdeModificar) {
   }
 
   if (listaProductosPedido) {
+    // Mantiene consecutivos los índices enviados como items[n] y los IDs asociados
+    // después de agregar, quitar o reconstruir filas.
     actualizarFilas = () => {
       const filas = [...listaProductosPedido.querySelectorAll('.fila-item-producto')];
 
@@ -229,6 +266,8 @@ if (btnAgregarPedidoDesdeModificar) {
     listaProductosPedido.addEventListener('change', event => {
       if (!event.target.matches('.selector-categoria')) return;
 
+      // Solo habilita y muestra productos cuya categoría coincide con la elegida.
+      // La relación categoría-producto proviene de los atributos data-categoria del HTML.
       const fila = event.target.closest('.fila-item-producto');
       const selectProducto = fila.querySelector('.selector-producto');
       const categoriaId = event.target.value;
@@ -271,6 +310,8 @@ if (btnAgregarPedidoDesdeModificar) {
 
   if (formPedido) {
     formPedido.addEventListener('submit', event => {
+      // Segunda validación local para impedir el envío si la caja se cerró
+      // después de habilitar o abrir el formulario.
       if (esPedidoNuevo && !cajaAbierta) {
         event.preventDefault();
         if (avisoCajaPedidos) {
@@ -283,6 +324,8 @@ if (btnAgregarPedidoDesdeModificar) {
 
   document.querySelectorAll('.btn-pedido-modificar:not(:disabled)').forEach(boton => {
     boton.addEventListener('click', () => {
+      // El modal de creación se reutiliza para editar: se carga el pedido y se
+      // ajustan la URL, el título y las acciones para representar ese modo.
       prepararNuevoPedido();
       esPedidoNuevo = false;
       formPedido.action = boton.dataset.updateUrl;
@@ -362,6 +405,7 @@ if (btnAgregarPedidoDesdeModificar) {
 
   if (formCobrar) {
     formCobrar.addEventListener('submit', event => {
+      // Se vuelve a validar el estado justo antes de enviar el cobro.
       if (!cajaAbierta) {
         event.preventDefault();
         if (avisoCajaPedidos) {
@@ -379,4 +423,22 @@ if (btnAgregarPedidoDesdeModificar) {
       window.location.href = `/Mesas?fk_id_seccion=${seccionId}`;
     });
   });
+
+  /*
+   * Resumen de bloques:
+   * - Estado de caja: consulta al backend y bloquea pedidos/cobros cuando no está abierta.
+   * - Secciones: carga su contenido y permite abrir/cerrar los modales de administración.
+   * - Pedidos: prepara el formulario reutilizable para crear o modificar y conserva
+   *   la sección y mesa seleccionadas al iniciar un pedido nuevo desde la edición.
+   * - Productos: filtra opciones por categoría, administra filas y reindexa items[n]
+   *   para que el formulario envíe nombres e IDs coherentes.
+   * - Cobros: configura el modal para consumo de mesa o bebida y valida la caja antes
+   *   de mostrar o enviar el cobro.
+   * - Filtro de mesas: navega a la sección seleccionada.
+   *
+   * Antes de modificarlo, considerar que los selectores, IDs, clases y atributos
+   * data-* dependen del HTML; las URL, el JSON de estado de caja y el contenido
+   * de secciones dependen del backend. Los nombres items[n] también deben coincidir
+   * con lo que espera el servidor.
+   */
 });

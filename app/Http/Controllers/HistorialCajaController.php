@@ -35,12 +35,15 @@ class HistorialCajaController extends Controller
         $tipoCobroPendienteId = DB::table('tipo_pago')
             ->where('tipo_pago', 'Cobro Pendiente')
             ->value('id');
-        $cobrosPendientesHoy = $tipoCobroPendienteId === null
-            ? 0
-            : (float) DB::table('registro_pago')
+        $cobrosPendientesHoy = 0;
+
+        if ($caja->abierta && $caja->id_registro_inicio !== null && $tipoCobroPendienteId !== null) {
+            $cobrosPendientesHoy = (float) DB::table('registro_pago')
                 ->where('fk_tipo_pago', $tipoCobroPendienteId)
+                ->where('id_registro', '>', $caja->id_registro_inicio)
                 ->whereDate('fecha_pago', today())
                 ->sum('monto');
+        }
 
         return response()->json([
             'abierta' => $caja->abierta,

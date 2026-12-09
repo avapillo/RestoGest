@@ -237,6 +237,7 @@ function abrirCaja() {
 
         cajaAbierta = datos.abierta;
         acumuladoPagos = parseFloat(datos.monto_actual || 0);
+        acumuladoCobrosPendientes = 0;
         const campoMontoInicial = document.getElementById('monto-inicial');
         if (campoMontoInicial) {
             campoMontoInicial.value = Number(datos.monto_inicial || 0).toFixed(2);
@@ -267,7 +268,7 @@ function abrirCaja() {
 // ============================================================
 
 function cerrarCaja() {
-    const monto = acumuladoPagos.toFixed(2);
+    const monto = (acumuladoPagos + acumuladoCobrosPendientes).toFixed(2);
 
 
     const confirmar = confirm(
@@ -327,6 +328,7 @@ function cerrarCaja() {
 
         cajaAbierta = false;
         acumuladoPagos = 0;
+        acumuladoCobrosPendientes = 0;
         const campoMontoInicial = document.getElementById('monto-inicial');
         if (campoMontoInicial) {
             campoMontoInicial.value = '0.00';

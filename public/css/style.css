@@ -433,7 +433,8 @@ tr:hover {
     color: var(--text-primary);
 }
 
-.total-caja strong #total-pagos {
+.total-caja strong #total-pagos,
+.total-caja strong #total-cobros-pendientes {
   display: inline;
   font-size: 24px;
 }

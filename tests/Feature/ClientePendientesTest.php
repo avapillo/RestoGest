@@ -179,6 +179,14 @@ test('cobra parcialmente un pendiente y lo mantiene fuera del historial de venta
         ->where('monto', 250.50)
         ->value('id_registro');
     $this->getJson('/api/ventas/'.$cobroId.'/detalle')->assertNotFound();
+
+    CajaEstado::query()->firstOrFail()->update([
+        'abierta' => false,
+        'id_registro_inicio' => null,
+    ]);
+    $this->getJson('/api/caja/estado')
+        ->assertOk()
+        ->assertJsonPath('cobros_pendientes_hoy', 0);
 });
 
 test('no permite cobrar más que el saldo pendiente', function () {

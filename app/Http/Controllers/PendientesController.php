@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CajaEstado;
 use App\Models\Cliente;
 use App\Models\Pendiente;
+use App\Support\ResolverClientePendiente;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -24,7 +25,7 @@ class PendientesController extends Controller
     }
 
     // Registrar un pendiente
-    public function store(Request $request)
+    public function store(Request $request, ResolverClientePendiente $resolverCliente)
     {
         $nombre = trim((string) $request->input('nombre', ''));
         $request->merge(['nombre' => $nombre]);
@@ -39,46 +40,12 @@ class PendientesController extends Controller
             'dni_ultimos_4.regex' => 'Ingresá exactamente 4 dígitos numéricos.',
         ]);
          // Validación adicional para el DNI si se proporciona
-        DB::transaction(function () use ($datos, $nombre): void {
-            if (! empty($datos['cliente_id'])) {
-                $cliente = Cliente::findOrFail($datos['cliente_id']);
-
-                if ($cliente->nombre !== $nombre) {
-                    throw ValidationException::withMessages([
-                        'nombre' => 'El cliente seleccionado no coincide con el nombre ingresado. Volvé a buscarlo.',
-                    ]);
-                }
-            } else {
-                $coincidencias = Cliente::where('nombre', $nombre)
-                    ->get()
-                    ->filter(fn (Cliente $cliente) => $cliente->nombre === $nombre);
-
-                if ($coincidencias->isEmpty()) {
-                    $cliente = Cliente::create([
-                        'nombre' => $nombre,
-                        'dni_ultimos_4' => null,
-                    ]);
-                } else {
-                    $dni = $datos['dni_ultimos_4'] ?? null;
-
-                    if ($dni === null) {
-                        throw ValidationException::withMessages([
-                            'nombre' => 'Ya hay clientes con ese nombre. Buscalos y elegí uno, o indicá los últimos 4 dígitos para crear un homónimo.',
-                        ]);
-                    }
-
-                    if ($coincidencias->contains('dni_ultimos_4', $dni)) {
-                        throw ValidationException::withMessages([
-                            'dni_ultimos_4' => 'Ya existe un cliente con ese nombre y esos últimos 4 dígitos. Buscalo y elegilo.',
-                        ]);
-                    }
-
-                    $cliente = Cliente::create([
-                        'nombre' => $nombre,
-                        'dni_ultimos_4' => $dni,
-                    ]);
-                }
-            }
+        DB::transaction(function () use ($datos, $nombre, $resolverCliente): void {
+            $cliente = $resolverCliente->resolver(
+                isset($datos['cliente_id']) ? (int) $datos['cliente_id'] : null,
+                $nombre,
+                $datos['dni_ultimos_4'] ?? null
+            );
 
             Pendiente::create([
                 'nombre' => $cliente->nombre,
@@ -109,6 +76,12 @@ class PendientesController extends Controller
         ]);
 
         $pendiente = Pendiente::with('cliente')->findOrFail($id);
+
+        if ($pendiente->fk_id_pedido !== null) {
+            throw ValidationException::withMessages([
+                'monto' => 'El saldo asociado a un pedido no se puede modificar manualmente.',
+            ]);
+        }
 
         if (isset($datos['nombre']) && $datos['nombre'] !== $pendiente->cliente->nombre) {
             throw ValidationException::withMessages([
@@ -177,8 +150,6 @@ class PendientesController extends Controller
                 ]);
             }
 
-            $caja->increment('monto_actual', number_format($montoCentavos / 100, 2, '.', ''));
-
             return $saldoRestanteCentavos;
         });
 
@@ -193,6 +164,13 @@ class PendientesController extends Controller
     public function destroy($id)
     {
         $pendiente = Pendiente::findOrFail($id);
+
+        if ($pendiente->fk_id_pedido !== null) {
+            throw ValidationException::withMessages([
+                'pendiente' => 'El saldo asociado a un pedido se debe cobrar desde Pendientes y no se puede eliminar manualmente.',
+            ]);
+        }
+
         $pendiente->delete();
 
         return redirect()->route('pendientes.index')

@@ -302,7 +302,7 @@ tr:hover {
 
 .barra-superior {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 600px;
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: 30px;
     margin-bottom: 28px;
@@ -342,7 +342,7 @@ tr:hover {
 .panel-caja {
     width: 100%;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -393,8 +393,11 @@ tr:hover {
 
 .total-caja {
   width: 100%;
+  min-height: 126px;
   min-width: 0;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   background-color: var(--bg-card);
   border-radius: var(--radius-card);
   padding: 12px 14px;
@@ -407,6 +410,12 @@ tr:hover {
   border: 1px solid #bbf7d0;
   border-left: 4px solid var(--accent-green);
   background: #f0fdf4;
+}
+
+.total-caja-pendientes {
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid #2563eb;
+  background: #eff6ff;
 }
 
 
@@ -442,7 +451,8 @@ tr:hover {
 }
 
 .btn-configurar-monto {
-  margin-top: 8px;
+  margin-top: auto;
+  align-self: flex-start;
   padding: 7px 10px;
   border: 1px solid #bbf7d0;
   border-radius: 6px;
@@ -472,7 +482,10 @@ tr:hover {
 .resumen-gastos {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  min-height: 126px;
   min-width: 0;
+  box-sizing: border-box;
   gap: 10px;
   padding: 12px 14px;
   border: 1px solid #fecaca;

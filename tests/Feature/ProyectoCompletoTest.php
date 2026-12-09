@@ -430,6 +430,41 @@ test('el cierre guarda los gastos asociados al historial creado', function () {
     ]);
 });
 
+test('el cierre incluye cobros de pendientes en el ingreso diario y descuenta gastos', function () {
+    $tipoCobroPendienteId = DB::table('tipo_pago')->insertGetId([
+        'tipo_pago' => 'Cobro Pendiente',
+    ]);
+    $ultimoPagoAnterior = DB::table('registro_pago')->insertGetId([
+        'monto' => 900,
+        'fk_tipo_pago' => $tipoCobroPendienteId,
+        'fecha_pago' => now()->toDateString(),
+    ]);
+
+    DB::table('caja_estado')->insert([
+        'abierta' => true,
+        'monto_actual' => 1000,
+        'monto_inicial' => 500,
+        'id_registro_inicio' => $ultimoPagoAnterior,
+    ]);
+    DB::table('registro_pago')->insert([
+        'monto' => 300.50,
+        'fk_tipo_pago' => $tipoCobroPendienteId,
+        'fecha_pago' => now()->toDateString(),
+    ]);
+
+    $this->postJson('/api/caja/cerrar', [
+        'gastos' => [
+            ['producto' => 'Insumos', 'monto' => 100.25],
+        ],
+    ])->assertCreated();
+
+    $this->assertDatabaseHas('historial_caja', [
+        'monto_total' => 1300.50,
+        'monto_inicial' => 500,
+        'monto_cierre' => 1700.25,
+    ]);
+});
+
 test('el nombre de un gasto solo acepta letras y espacios', function () {
     $adminId = DB::table('usuarios')->insertGetId([
         'nombre' => 'Admin',
@@ -928,7 +963,7 @@ test('la página de ventas carga los tipos de pago y los controles de búsqueda'
         ->assertOk()
         ->assertViewIs('interfaz_ventas')
         ->assertSee('Efectivo')
-        ->assertSee('Cobro Pendiente')
+        ->assertDontSee('Cobro Pendiente')
         ->assertSee('id="filtrosVentas"', false)
         ->assertSee('name="fk_tipo_pago"', false)
         ->assertSee('name="fecha_desde"', false)
@@ -944,8 +979,7 @@ test('la página de ventas carga los tipos de pago y los controles de búsqueda'
 
     $this->getJson('/api/ventas')
         ->assertOk()
-        ->assertJsonPath('data.0.monto', 1800)
-        ->assertJsonPath('data.0.metodo_pago', 'Cobro Pendiente');
+        ->assertJsonCount(0, 'data');
 });
 
 test('el detalle de una venta muestra su mesa, sección y productos cobrados', function () {

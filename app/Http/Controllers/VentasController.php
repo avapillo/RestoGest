@@ -12,6 +12,10 @@ class VentasController extends Controller
     {
         $tiposPago = DB::table('tipo_pago')
             ->select('id', 'tipo_pago')
+            ->where(function ($query) {
+                $query->whereNull('tipo_pago')
+                    ->orWhere('tipo_pago', '!=', 'Cobro Pendiente');
+            })
             ->orderBy('tipo_pago')
             ->get();
 
@@ -45,6 +49,10 @@ class VentasController extends Controller
 
         $ventas = DB::table('registro_pago as pago')
             ->leftJoin('tipo_pago as tipo', 'tipo.id', '=', 'pago.fk_tipo_pago')
+            ->where(function ($query) {
+                $query->whereNull('tipo.tipo_pago')
+                    ->orWhere('tipo.tipo_pago', '!=', 'Cobro Pendiente');
+            })
             ->select([
                 'pago.id_registro',
                 'pago.fecha_pago',
@@ -79,7 +87,12 @@ class VentasController extends Controller
             ->leftJoin('pedidos as pedido', 'pedido.id_pedido', '=', 'pago.fk_id_pedido')
             ->leftJoin('mesas as mesa', 'mesa.id_mesa', '=', 'pedido.fk_id_mesa')
             ->leftJoin('seccion as seccion', 'seccion.id_seccion', '=', 'mesa.fk_id_seccion')
+            ->leftJoin('tipo_pago as tipo', 'tipo.id', '=', 'pago.fk_tipo_pago')
             ->where('pago.id_registro', $id)
+            ->where(function ($query) {
+                $query->whereNull('tipo.tipo_pago')
+                    ->orWhere('tipo.tipo_pago', '!=', 'Cobro Pendiente');
+            })
             ->first([
                 'pago.fk_id_pedido',
                 'pedido.es_para_llevar',

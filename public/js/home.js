@@ -10,6 +10,7 @@ const API_CERRAR = '/api/caja/cerrar';
 
 let cajaAbierta = false;
 let acumuladoPagos = 0;
+let acumuladoCobrosPendientes = 0;
 let mensajeCaja = 'Cargando estado de caja...';
 let gastosPendientesCierre = [];
 let montoInicialSeleccionado = 0;
@@ -72,6 +73,7 @@ function cargarEstadoCaja() {
 
             cajaAbierta = datos.abierta;
             acumuladoPagos = parseFloat(datos.monto_actual || 0);
+            acumuladoCobrosPendientes = parseFloat(datos.cobros_pendientes_hoy || 0);
             const campoMontoInicial = document.getElementById('monto-inicial');
             if (campoMontoInicial) {
                 campoMontoInicial.value = Number(datos.monto_inicial || 0).toFixed(2);
@@ -457,6 +459,11 @@ function actualizarInterfazCaja() {
 
         visorTotal.textContent = formatearMonto(acumuladoPagos);
 
+    }
+
+    const visorCobrosPendientes = document.getElementById('total-cobros-pendientes');
+    if (visorCobrosPendientes) {
+        visorCobrosPendientes.textContent = formatearMonto(acumuladoCobrosPendientes);
     }
 
     if (estado) {

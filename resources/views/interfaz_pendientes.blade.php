@@ -184,6 +184,7 @@
                             <th>Cliente</th>
                             <th>DNI (últimos 4)</th>
                             <th>Monto</th>
+                            <th>Origen</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
@@ -207,6 +208,10 @@
                                     ${{ number_format((float) $pendiente->monto, 2, ',', '.') }}
                                 </td>
 
+                                <td data-label="Origen">
+                                    {{ $pendiente->fk_id_pedido ? 'Pedido #'.$pendiente->fk_id_pedido : 'Manual' }}
+                                </td>
+
                                 <td data-label="Acciones">
                                     <div class="pendientes-acciones">
                                         <button
@@ -218,27 +223,29 @@
                                             💰 Cobrar
                                         </button>
 
-                                        <button
-                                            type="button"
-                                            class="pendientes-btn-editar btn-editar-pendiente"
-                                            data-url="{{ route('pendientes.update', $pendiente->id) }}"
-                                            data-nombre="{{ $pendiente->cliente->nombre }}"
-                                            data-monto="{{ $pendiente->monto }}">
-                                            ✏️ Editar
-                                        </button>
-
-                                        <form
-                                            action="{{ route('pendientes.destroy', $pendiente->id) }}"
-                                            method="POST"
-                                            onsubmit="return confirm('¿Estás seguro de eliminar este pendiente?')">
-
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button type="submit" class="pendientes-btn-eliminar">
-                                                🗑️ Eliminar
+                                        @unless ($pendiente->fk_id_pedido)
+                                            <button
+                                                type="button"
+                                                class="pendientes-btn-editar btn-editar-pendiente"
+                                                data-url="{{ route('pendientes.update', $pendiente->id) }}"
+                                                data-nombre="{{ $pendiente->cliente->nombre }}"
+                                                data-monto="{{ $pendiente->monto }}">
+                                                ✏️ Editar
                                             </button>
-                                        </form>
+
+                                            <form
+                                                action="{{ route('pendientes.destroy', $pendiente->id) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('¿Estás seguro de eliminar este pendiente?')">
+
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="pendientes-btn-eliminar">
+                                                    🗑️ Eliminar
+                                                </button>
+                                            </form>
+                                        @endunless
 
                                     </div>
                                 </td>
@@ -246,7 +253,7 @@
 
                         @empty
                             <tr>
-                                <td colspan="5" class="pendientes-vacio">
+                                <td colspan="6" class="pendientes-vacio">
                                     Todavía no hay movimientos registrados.
                                 </td>
                             </tr>

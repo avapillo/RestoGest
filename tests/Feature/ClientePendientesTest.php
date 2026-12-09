@@ -107,7 +107,7 @@ test('busca por nombre parcial o DNI exacto y ordena por fecha de movimiento', f
         ->assertJsonPath('resultados.1.monto', '100.00');
 });
 
-test('cobra parcialmente un pendiente y lo registra en ventas como Cobro Pendiente', function () {
+test('cobra parcialmente un pendiente y lo mantiene fuera del historial de ventas', function () {
     $cliente = Cliente::create([
         'nombre' => 'Ana Pérez',
         'dni_ultimos_4' => '0042',
@@ -146,13 +146,39 @@ test('cobra parcialmente un pendiente y lo registra en ventas como Cobro Pendien
     ]);
     $this->assertDatabaseHas('caja_estado', [
         'abierta' => true,
-        'monto_actual' => '300.50',
+        'monto_actual' => '50.00',
     ]);
+
+    $tipoEfectivoId = DB::table('tipo_pago')->insertGetId(['tipo_pago' => 'Efectivo']);
+    DB::table('registro_pago')->insert([
+        [
+            'monto' => 80,
+            'fk_tipo_pago' => $tipoPagoId,
+            'fecha_pago' => now()->subDay()->toDateString(),
+        ],
+        [
+            'monto' => 40,
+            'fk_tipo_pago' => $tipoEfectivoId,
+            'fecha_pago' => today()->toDateString(),
+        ],
+    ]);
+
+    $this->getJson('/api/caja/estado')
+        ->assertOk()
+        ->assertJsonPath('monto_actual', 50)
+        ->assertJsonPath('cobros_pendientes_hoy', 250.5);
 
     $this->getJson('/api/ventas')
         ->assertOk()
-        ->assertJsonPath('data.0.monto', 250.5)
-        ->assertJsonPath('data.0.metodo_pago', 'Cobro Pendiente');
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.monto', 40)
+        ->assertJsonPath('data.0.metodo_pago', 'Efectivo');
+
+    $cobroId = DB::table('registro_pago')
+        ->where('fk_tipo_pago', $tipoPagoId)
+        ->where('monto', 250.50)
+        ->value('id_registro');
+    $this->getJson('/api/ventas/'.$cobroId.'/detalle')->assertNotFound();
 });
 
 test('no permite cobrar más que el saldo pendiente', function () {

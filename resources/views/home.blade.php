@@ -99,6 +99,11 @@
       </button>
     </div>
 
+    <div class="total-caja total-caja-pendientes">
+      <span>Cobros de pendientes de hoy</span>
+      <strong>$ <span id="total-cobros-pendientes">0,00</span></strong>
+    </div>
+
     <div class="total-caja total-caja-dia">
       <span>Monto total del día</span>
       <strong>$ <span id="total-pagos">0,00</span></strong>

@@ -111,7 +111,8 @@ test('al guardar pedidos determina si son solo bebidas por el nombre de categorÃ
         'items' => [
             ['producto' => 'Gaseosa', 'cantidad' => 1, 'precio' => 50],
         ],
-    ])->assertCreated();
+    ])->assertCreated()
+        ->assertJsonMissingPath('mensaje');
 
     expect(DB::table('pedidos')->orderByDesc('id_pedido')->value('fk_id_estado'))->toBe(3);
 
@@ -121,7 +122,8 @@ test('al guardar pedidos determina si son solo bebidas por el nombre de categorÃ
         'items' => [
             ['producto' => 'Hamburguesa', 'cantidad' => 1, 'precio' => 100],
         ],
-    ])->assertCreated();
+    ])->assertCreated()
+        ->assertJsonPath('mensaje', 'Pedido enviado a Cocina correctamente.');
 
     expect(DB::table('pedidos')->orderByDesc('id_pedido')->value('fk_id_estado'))->toBe(1);
 });

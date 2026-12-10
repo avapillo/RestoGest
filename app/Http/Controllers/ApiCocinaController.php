@@ -211,13 +211,19 @@ foreach ($detalles as $detalle) {
             return $id;
         });
 
-        return response()->json([
-            'mensaje' => 'Pedido enviado a Cocina correctamente.',
+        $respuesta = [
             'id_pedido' => $idPedido,
             'total' => $total,
-        ], 201);
+        ];
+
+        if (!$soloBebidas) {
+            $respuesta['mensaje'] = 'Pedido enviado a Cocina correctamente.';
+        }
+
+        return response()->json($respuesta, 201);
     }
 
+    // Verfica la categoria del producto, si es una vevida no muestra el mensaje en la app, si es comida si muestra el mensaje en la app
     private static function esBebida(?string $nombreCategoria): bool
     {
         return mb_strpos(mb_strtolower(trim($nombreCategoria ?? '')), 'bebida') !== false;

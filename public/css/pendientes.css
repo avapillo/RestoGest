@@ -33,13 +33,13 @@
 
 .pendientes-formulario {
     display: grid;
-    grid-template-columns: 72px minmax(180px, 1.5fr) minmax(150px, 0.7fr) auto;
+    grid-template-columns: 72px minmax(180px, 1.35fr) minmax(190px, 1fr) minmax(150px, 0.8fr) auto;
     align-items: end;
     gap: 18px;
 }
 
-.pendientes-formulario > #btnRegistrarCliente {
-    grid-column: 4;
+.pendientes-formulario > .pendientes-btn-agregar {
+    grid-column: 5;
 }
 
 .pendientes-avatar {
@@ -76,6 +76,24 @@
     box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14);
 }
 
+.pendientes-input-con-icono {
+    position: relative;
+}
+
+.pendientes-input-con-icono svg {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    color: #64748b;
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+.pendientes-formulario .pendientes-input-con-icono input {
+    width: 100%;
+    padding-left: 44px;
+}
+
 .pendientes-formulario [hidden],
 .pendientes-coincidencias[hidden] {
     display: none !important;
@@ -83,8 +101,7 @@
 
 .pendientes-estado-flujo,
 .pendientes-seleccion-cliente,
-.pendientes-coincidencias,
-.pendientes-formulario #grupoDniCliente {
+.pendientes-coincidencias {
     grid-column: 1 / -1;
 }
 
@@ -442,11 +459,11 @@
 
 @media (max-width: 1050px) {
     .pendientes-formulario {
-        grid-template-columns: 60px minmax(0, 1fr) minmax(0, 0.8fr);
+        grid-template-columns: 60px minmax(0, 1.2fr) minmax(170px, 1fr) minmax(140px, 0.8fr);
     }
 
     .pendientes-formulario > .pendientes-btn-agregar {
-        grid-column: 2 / 4;
+        grid-column: 2 / -1;
     }
 }
 

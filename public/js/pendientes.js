@@ -5,7 +5,6 @@ const altaForm = document.getElementById('formNuevoRegistro');
 const nombreInput = document.getElementById('nombre');
 const clienteIdInput = document.getElementById('cliente_id');
 const dniInput = document.getElementById('dni_ultimos_4');
-const dniGroup = document.getElementById('grupoDniCliente');
 const matchesPanel = document.getElementById('coincidenciasCliente');
 const statusMessage = document.getElementById('estadoAltaCliente');
 const selectionMessage = document.getElementById('seleccionCliente');
@@ -49,7 +48,6 @@ function renderMatches(clients, nombre) {
             clienteIdInput.value = client.id;
             dniInput.value = '';
             dniInput.required = false;
-            dniGroup.hidden = true;
             setMessage(selectionMessage, `El movimiento se asociará a ${client.nombre}${client.dni_ultimos_4 ? ` (DNI terminado en ${client.dni_ultimos_4})` : ''}.`);
             setMessage(statusMessage, '');
             altaForm.dataset.readyToSubmit = 'true';
@@ -68,7 +66,6 @@ function renderMatches(clients, nombre) {
         clienteIdInput.value = '';
         dniInput.value = '';
         dniInput.required = true;
-        dniGroup.hidden = false;
         setMessage(selectionMessage, 'Ingresá los últimos 4 dígitos del DNI para diferenciar a este cliente.');
         setMessage(statusMessage, '');
         altaForm.dataset.readyToSubmit = 'true';
@@ -147,7 +144,6 @@ if (altaForm) {
             clienteIdInput.value = '';
             dniInput.value = '';
             dniInput.required = false;
-            dniGroup.hidden = true;
             setMessage(selectionMessage, '');
             setMessage(statusMessage, '');
             altaForm.dataset.readyToSubmit = 'true';
@@ -168,7 +164,6 @@ if (altaForm) {
         clienteIdInput.value = '';
         dniInput.value = '';
         dniInput.required = false;
-        dniGroup.hidden = true;
         setMessage(selectionMessage, '');
         setMessage(statusMessage, '');
     });

@@ -113,6 +113,34 @@
                         value="{{ old('nombre') }}">
                 </div>
 
+                <div class="grupo-campo" id="grupoDniCliente">
+                    <label for="dni_ultimos_4">DNI (últimos 4 dígitos)</label>
+                    <div class="pendientes-input-con-icono">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="22" height="22"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                            <circle cx="8" cy="11" r="2"/>
+                            <path d="M5.5 16a3 3 0 0 1 5 0M14 10h4M14 14h4"/>
+                        </svg>
+                        <input
+                            type="text"
+                            id="dni_ultimos_4"
+                            name="dni_ultimos_4"
+                            inputmode="numeric"
+                            autocomplete="off"
+                            pattern="[0-9]{4}"
+                            maxlength="4"
+                            placeholder="Ej: 0042">
+                    </div>
+                </div>
+
                 <div class="grupo-campo">
                     <label for="monto">Cantidad ($)</label>
                     <input
@@ -125,21 +153,6 @@
                         required
                         placeholder="Ej: 18000"
                         value="{{ old('monto') }}">
-                </div>
-
-                <div class="grupo-campo" id="grupoDniCliente" hidden>
-                    <label for="dni_ultimos_4">Últimos 4 dígitos del DNI</label>
-                    <input
-                        type="text"
-                        id="dni_ultimos_4"
-                        name="dni_ultimos_4"
-                        inputmode="numeric"
-                        autocomplete="off"
-                        pattern="[0-9]{4}"
-                        maxlength="4"
-                        placeholder="Ej: 0042"
-                        aria-describedby="ayudaDniCliente">
-                    <small id="ayudaDniCliente">Se usa para distinguir a clientes con el mismo nombre.</small>
                 </div>
 
                 <p id="seleccionCliente" class="pendientes-seleccion-cliente" role="status" aria-live="polite" hidden></p>

@@ -363,8 +363,19 @@ if (btnAgregarPedidoDesdeModificar) {
   const modalCobrar = document.getElementById('modalCobrar');
   const formCobrar = document.getElementById('formCobrar');
   const cerrarModalCobro = document.getElementById('btnCerrarModalCobro');
+  const tipoPagoSelect = document.getElementById('fk_tipo_pago');
+  const datosClientePendiente = document.getElementById('datosClientePendiente');
+  const nombreClientePendiente = document.getElementById('pagoNombreCliente');
   const modalMensajePedidoIncompleto = document.getElementById('modalMensajePedidoIncompleto');
   const btnCerrarErrorPedido = document.getElementById('btnCerrarErrorPedido');
+
+  const actualizarCamposPendiente = () => {
+    const esPendiente = tipoPagoSelect.value === String(window.tipoPagoPendienteId);
+    datosClientePendiente.hidden = !esPendiente;
+    nombreClientePendiente.required = esPendiente;
+  };
+
+  tipoPagoSelect?.addEventListener('change', actualizarCamposPendiente);
 
   btnCerrarErrorPedido?.addEventListener('click', () => modalMensajePedidoIncompleto.remove());
 
@@ -382,6 +393,7 @@ if (btnAgregarPedidoDesdeModificar) {
       const esCobroMesa = boton.dataset.tipoCobro === 'mesa';
 
       formCobrar.reset();
+      actualizarCamposPendiente();
 
       document.getElementById('pagoIdPedido').value =
         esCobroMesa ? '' : boton.dataset.orderId;

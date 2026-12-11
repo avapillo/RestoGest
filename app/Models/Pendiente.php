@@ -17,6 +17,8 @@ class Pendiente extends Model
         'monto',
         'cliente_id',
         'fecha_registro',
+        'fk_id_pedido',
+        'fk_id_mesa',
     ];
 
     protected function casts(): array
@@ -30,5 +32,10 @@ class Pendiente extends Model
     public function cliente(): BelongsTo
     {
         return $this->belongsTo(Cliente::class, 'cliente_id');
+    }
+
+    public function mesa(): BelongsTo
+    {
+        return $this->belongsTo(Mesas::class, 'fk_id_mesa', 'id_mesa');
     }
 }

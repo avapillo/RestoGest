@@ -136,7 +136,7 @@ class ApiCocinaController extends Controller
         }
 
         $detalles = [];
-        $soloBebidas = true;
+        $hayProductosNoBebida = false;
 
         foreach ($datos['items'] as $item) {
             $producto = DB::table('productos')
@@ -159,7 +159,7 @@ class ApiCocinaController extends Controller
             }
 
             if (!self::esBebida($producto->nombre_categoria)) {
-                $soloBebidas = false;
+                $hayProductosNoBebida = true;
             }
             
 
@@ -182,7 +182,7 @@ foreach ($detalles as $detalle) {
             $detalles,
             $total,
             $datos,
-            $soloBebidas
+            $hayProductosNoBebida
         ) {
             $idMesa = $datos['id_mesa'];
             $id = DB::table('pedidos')->insertGetId([
@@ -192,7 +192,7 @@ foreach ($detalles as $detalle) {
                 'fk_id_mesa' => $idMesa,
                 'fk_id_tipo_pago' => null,
                 'es_para_llevar' => 0,
-                'fk_id_estado' => $soloBebidas ? 3 : 1,
+                'fk_id_estado' => $hayProductosNoBebida ? 1 : 3,
                 'fk_id_usuario' => $datos['usuario_id'] ?? null,
 'nombre_creador' => $datos['nombre_creador'] ?? null,
 'rol_creador' => $datos['rol_creador'] ?? null,
@@ -216,7 +216,7 @@ foreach ($detalles as $detalle) {
             'total' => $total,
         ];
 
-        if (!$soloBebidas) {
+        if ($hayProductosNoBebida) {
             $respuesta['mensaje'] = 'Pedido enviado a Cocina correctamente.';
         }
 

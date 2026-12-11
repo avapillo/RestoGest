@@ -16,7 +16,7 @@ class PendientesController extends Controller
     // Mostrar la pantalla de pendientes
     public function index()
     {
-        $pendientes = Pendiente::with('cliente')
+        $pendientes = Pendiente::with(['cliente', 'mesa'])
             ->orderByDesc('fecha_registro')
             ->orderByDesc('id')
             ->get();
@@ -77,9 +77,9 @@ class PendientesController extends Controller
 
         $pendiente = Pendiente::with('cliente')->findOrFail($id);
 
-        if ($pendiente->fk_id_pedido !== null) {
+        if ($pendiente->fk_id_pedido !== null || $pendiente->fk_id_mesa !== null) {
             throw ValidationException::withMessages([
-                'monto' => 'El saldo asociado a un pedido no se puede modificar manualmente.',
+                'monto' => 'El saldo asociado a un pedido o consumo de mesa no se puede modificar manualmente.',
             ]);
         }
 
@@ -165,9 +165,9 @@ class PendientesController extends Controller
     {
         $pendiente = Pendiente::findOrFail($id);
 
-        if ($pendiente->fk_id_pedido !== null) {
+        if ($pendiente->fk_id_pedido !== null || $pendiente->fk_id_mesa !== null) {
             throw ValidationException::withMessages([
-                'pendiente' => 'El saldo asociado a un pedido se debe cobrar desde Pendientes y no se puede eliminar manualmente.',
+                'pendiente' => 'El saldo asociado a un pedido o consumo de mesa se debe cobrar desde Pendientes y no se puede eliminar manualmente.',
             ]);
         }
 

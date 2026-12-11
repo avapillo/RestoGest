@@ -10,10 +10,12 @@ use Illuminate\Validation\ValidationException;
 use App\Models\Categoria;
 use App\Models\DetallePedido;
 use App\Models\CajaEstado;
+use App\Models\Pendiente;
 use App\Models\Pedido;
 use App\Models\Producto;
 use App\Models\Seccion;
 use App\Models\Mesas;
+use App\Support\ResolverClientePendiente;
 
 class MesasController extends Controller
 {
@@ -25,9 +27,11 @@ public function mostrarMesas(Request $request)
     $categorias = Categoria::all();
     $productos = Producto::orderBy('nombre')->get();
     $tiposPago = DB::table('tipo_pago')
-        ->where('tipo_pago', '!=', 'Cobro Pendiente')
         ->orderBy('tipo_pago')
         ->get();
+    $tipoPagoPendienteId = $tiposPago
+        ->firstWhere('tipo_pago', 'Cobro Pendiente')
+        ?->id;
     $pedidosPendientes = static fn ($query) => $query->sinCobrar();
 
     $query = Mesas::with([
@@ -43,7 +47,7 @@ public function mostrarMesas(Request $request)
 
     $mesas = $query->get();
 
-    return view('interfaz_mesa', compact('mesas', 'secciones', 'seccionSeleccionada', 'categorias', 'productos', 'tiposPago'));
+    return view('interfaz_mesa', compact('mesas', 'secciones', 'seccionSeleccionada', 'categorias', 'productos', 'tiposPago', 'tipoPagoPendienteId'));
 }
 
 public function registrarMesa(Request $request)
@@ -93,16 +97,38 @@ public function mostrarOrdenesPedidos(Request $request){
     return view('interfaz_mesa', compact('mesas', 'secciones', 'seccionSeleccionada'));
 }
 
-    public function procesarPago(Request $request)
+    public function procesarPago(Request $request, ResolverClientePendiente $resolverCliente)
     {
-       $datos = $request->validate([
-    'id_pedido' => ['nullable', 'required_without:fk_id_mesa', 'exists:pedidos,id_pedido'],
-    'fk_id_mesa' => ['nullable', 'required_without:id_pedido', 'exists:mesas,id_mesa'],
-    'fk_tipo_pago' => ['required', 'exists:tipo_pago,id'],
-]);
+        $tipoPagoPendienteId = DB::table('tipo_pago')
+            ->where('tipo_pago', 'Cobro Pendiente')
+            ->value('id');
+        $esCobroPendiente = $tipoPagoPendienteId !== null
+            && (string) $request->input('fk_tipo_pago') === (string) $tipoPagoPendienteId;
+        if ($request->has('nombre')) {
+            $request->merge(['nombre' => trim((string) $request->input('nombre'))]);
+        }
+        $datos = $request->validate([
+            'id_pedido' => ['nullable', 'required_without:fk_id_mesa', 'exists:pedidos,id_pedido'],
+            'fk_id_mesa' => ['nullable', 'required_without:id_pedido', 'exists:mesas,id_mesa'],
+            'fk_tipo_pago' => ['required', 'exists:tipo_pago,id'],
+            'nombre' => [
+                Rule::requiredIf($esCobroPendiente),
+                'nullable',
+                'string',
+                'max:150',
+                'regex:/^\p{L}[\p{L}\p{M}]*(?: \p{L}[\p{L}\p{M}]*)*$/u',
+            ],
+            'dni_ultimos_4' => ['nullable', 'regex:/^\d{4}$/'],
+        ], [
+            'nombre.regex' => 'El nombre solo puede contener letras y espacios.',
+            'dni_ultimos_4.regex' => 'Ingresá exactamente 4 dígitos numéricos.',
+        ]);
+        if (isset($datos['nombre'])) {
+            $datos['nombre'] = trim($datos['nombre']);
+        }
 if (!empty($datos['fk_id_mesa'])) {
 
-    DB::transaction(function () use ($datos) {
+    DB::transaction(function () use ($datos, $esCobroPendiente, $resolverCliente) {
 
         $caja = CajaEstado::query()->lockForUpdate()->first();
 
@@ -200,14 +226,34 @@ if (!empty($datos['fk_id_mesa'])) {
             ]);
         }
 
+        if ($esCobroPendiente) {
+            $cliente = $resolverCliente->resolver(
+                null,
+                $datos['nombre'],
+                $datos['dni_ultimos_4'] ?? null
+            );
+
+            Pendiente::create([
+                'nombre' => $cliente->nombre,
+                'cliente_id' => $cliente->id,
+                'monto' => $montoTotal,
+                'fecha_registro' => now(),
+                'fk_id_mesa' => $datos['fk_id_mesa'],
+            ]);
+        }
+
         DB::table('registro_pago')->insert($pagos);
 
-        $caja->increment('monto_actual', $montoTotal);
+        if (!$esCobroPendiente) {
+            $caja->increment('monto_actual', $montoTotal);
+        }
     });
 
     return redirect()->back()->with(
         'status',
-        'Consumo de la mesa cobrado correctamente.'
+        $esCobroPendiente
+            ? 'Consumo de la mesa registrado en Pendientes correctamente.'
+            : 'Consumo de la mesa cobrado correctamente.'
     );
 }
 
@@ -222,7 +268,7 @@ if (!empty($datos['fk_id_mesa'])) {
             ]);
         }
 
-        DB::transaction(function () use ($datos, $monto) {
+        DB::transaction(function () use ($datos, $monto, $esCobroPendiente, $resolverCliente) {
             $caja = CajaEstado::query()->lockForUpdate()->first();
 
             if (!$caja || !$caja->abierta) {
@@ -284,10 +330,31 @@ if (!empty($datos['fk_id_mesa'])) {
                 'fk_id_pedido' => $pedido->id_pedido,
             ]);
 
-            $caja->increment('monto_actual', $monto);
+            if ($esCobroPendiente) {
+                $cliente = $resolverCliente->resolver(
+                    null,
+                    $datos['nombre'],
+                    $datos['dni_ultimos_4'] ?? null
+                );
+
+                Pendiente::create([
+                    'nombre' => $cliente->nombre,
+                    'cliente_id' => $cliente->id,
+                    'monto' => $monto,
+                    'fecha_registro' => now(),
+                    'fk_id_pedido' => $pedido->id_pedido,
+                ]);
+            } else {
+                $caja->increment('monto_actual', $monto);
+            }
         });
 
-        return redirect()->back()->with('status', 'Pago procesado exitosamente.');
+        return redirect()->back()->with(
+            'status',
+            $esCobroPendiente
+                ? 'Consumo registrado en Pendientes correctamente.'
+                : 'Pago procesado exitosamente.'
+        );
     }
 
     public function realizarPedido(Request $request)

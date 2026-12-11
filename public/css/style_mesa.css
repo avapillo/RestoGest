@@ -618,6 +618,10 @@ body {
   margin-bottom: 12px;
 }
 
+#datosClientePendiente[hidden] {
+  display: none;
+}
+
 .grupo-campo label {
   font-weight: 600;
   font-size: 0.85rem;

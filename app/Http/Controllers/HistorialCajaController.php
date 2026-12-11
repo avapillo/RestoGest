@@ -40,6 +40,7 @@ class HistorialCajaController extends Controller
         if ($caja->abierta && $caja->id_registro_inicio !== null && $tipoCobroPendienteId !== null) {
             $cobrosPendientesHoy = (float) DB::table('registro_pago')
                 ->where('fk_tipo_pago', $tipoCobroPendienteId)
+                ->whereNull('fk_id_pedido')
                 ->where('id_registro', '>', $caja->id_registro_inicio)
                 ->whereDate('fecha_pago', today())
                 ->sum('monto');
@@ -215,6 +216,7 @@ class HistorialCajaController extends Controller
                     $montoCobrosPendientesCentavos = (int) round(
                         (float) DB::table('registro_pago')
                             ->where('fk_tipo_pago', $tipoCobroPendienteId)
+                            ->whereNull('fk_id_pedido')
                             ->where('id_registro', '>', $caja->id_registro_inicio)
                             ->sum('monto') * 100
                     );

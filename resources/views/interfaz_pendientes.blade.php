@@ -222,7 +222,13 @@
                                 </td>
 
                                 <td data-label="Origen">
-                                    {{ $pendiente->fk_id_pedido ? 'Pedido #'.$pendiente->fk_id_pedido : 'Manual' }}
+                                    @if ($pendiente->fk_id_pedido)
+                                        Pedido #{{ $pendiente->fk_id_pedido }}
+                                    @elseif ($pendiente->fk_id_mesa)
+                                        Mesa {{ $pendiente->mesa?->numero_mesa ?? $pendiente->fk_id_mesa }}
+                                    @else
+                                        Manual
+                                    @endif
                                 </td>
 
                                 <td data-label="Acciones">
@@ -236,7 +242,7 @@
                                             💰 Cobrar
                                         </button>
 
-                                        @unless ($pendiente->fk_id_pedido)
+                                        @unless ($pendiente->fk_id_pedido || $pendiente->fk_id_mesa)
                                             <button
                                                 type="button"
                                                 class="pendientes-btn-editar btn-editar-pendiente"

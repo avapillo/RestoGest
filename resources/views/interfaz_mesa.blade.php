@@ -66,6 +66,11 @@
             {{ $errors->first('fk_id_mesa') ?: $errors->first('id_pedido') }}
           </div>
         @endif
+        @if ($errors->has('nombre') || $errors->has('dni_ultimos_4'))
+          <div class="aviso-caja-cerrada" role="alert">
+            {{ $errors->first('nombre') ?: $errors->first('dni_ultimos_4') }}
+          </div>
+        @endif
         <div
           id="avisoCajaPedidos"
           class="aviso-caja-cerrada"
@@ -528,9 +533,29 @@ $totalConsumoMesa += $subtotalItem;
           <select id="fk_tipo_pago" name="fk_tipo_pago" class="select-categoria" required>
             <option value="" selected>Seleccionar medio de pago</option>
             @foreach ($tiposPago as $tipoPago)
-              <option value="{{ $tipoPago->id }}">{{ $tipoPago->tipo_pago }}</option>
+              <option value="{{ $tipoPago->id }}">{{ $tipoPago->tipo_pago === 'Cobro Pendiente' ? 'Pendiente' : $tipoPago->tipo_pago }}</option>
             @endforeach
           </select>
+        </div>
+        <div id="datosClientePendiente" class="grupo-campo" hidden>
+          <label for="pagoNombreCliente">Nombre del cliente:</label>
+          <input
+            id="pagoNombreCliente"
+            type="text"
+            name="nombre"
+            maxlength="150"
+            pattern="\p{L}[\p{L}\p{M}]*(?: \p{L}[\p{L}\p{M}]*)*"
+            title="El nombre solo puede contener letras y espacios."
+            autocomplete="name">
+          <label for="pagoDniCliente">DNI (últimos 4 dígitos, opcional):</label>
+          <input
+            id="pagoDniCliente"
+            type="text"
+            name="dni_ultimos_4"
+            inputmode="numeric"
+            pattern="[0-9]{4}"
+            maxlength="4"
+            autocomplete="off">
         </div>
         <div class="modal-botones">
           <button type="button" id="btnCerrarModalCobro" class="btn-cancelar">Cancelar</button>
@@ -539,6 +564,9 @@ $totalConsumoMesa += $subtotalItem;
       </form>
     </div>
   </div>
+  <script>
+    window.tipoPagoPendienteId = @json($tipoPagoPendienteId);
+  </script>
 
   @if ($errors->first('id_pedido') === 'No se puede cobrar un pedido que aún no está listo.')
     <div id="modalMensajePedidoIncompleto" class="modal-overlay">

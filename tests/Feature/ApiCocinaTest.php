@@ -126,4 +126,14 @@ test('al guardar pedidos determina si son solo bebidas por el nombre de categorÃ
         ->assertJsonPath('mensaje', 'Pedido enviado a Cocina correctamente.');
 
     expect(DB::table('pedidos')->orderByDesc('id_pedido')->value('fk_id_estado'))->toBe(1);
+
+    $this->postJson('/api/cocina/pedidos', [
+        'mesa' => 'Mesa 1',
+        'id_mesa' => 1,
+        'items' => [
+            ['producto' => 'Gaseosa', 'cantidad' => 1, 'precio' => 50],
+            ['producto' => 'Hamburguesa', 'cantidad' => 1, 'precio' => 100],
+        ],
+    ])->assertCreated()
+        ->assertJsonPath('mensaje', 'Pedido enviado a Cocina correctamente.');
 });

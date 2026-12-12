@@ -242,29 +242,27 @@
                                             💰 Cobrar
                                         </button>
 
-                                        @unless ($pendiente->fk_id_pedido || $pendiente->fk_id_mesa)
-                                            <button
-                                                type="button"
-                                                class="pendientes-btn-editar btn-editar-pendiente"
-                                                data-url="{{ route('pendientes.update', $pendiente->id) }}"
-                                                data-nombre="{{ $pendiente->cliente->nombre }}"
-                                                data-monto="{{ $pendiente->monto }}">
-                                                ✏️ Editar
+                                        <button
+                                            type="button"
+                                            class="pendientes-btn-editar btn-editar-pendiente"
+                                            data-url="{{ route('pendientes.update', $pendiente->id) }}"
+                                            data-nombre="{{ $pendiente->cliente->nombre }}"
+                                            data-monto="{{ $pendiente->monto }}">
+                                            ✏️ Editar
+                                        </button>
+
+                                        <form
+                                            action="{{ route('pendientes.destroy', $pendiente->id) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('¿Estás seguro de eliminar este pendiente?')">
+
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit" class="pendientes-btn-eliminar">
+                                                🗑️ Eliminar
                                             </button>
-
-                                            <form
-                                                action="{{ route('pendientes.destroy', $pendiente->id) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('¿Estás seguro de eliminar este pendiente?')">
-
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <button type="submit" class="pendientes-btn-eliminar">
-                                                    🗑️ Eliminar
-                                                </button>
-                                            </form>
-                                        @endunless
+                                        </form>
 
                                     </div>
                                 </td>

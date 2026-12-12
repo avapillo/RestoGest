@@ -85,5 +85,27 @@ test('registra el consumo de una mesa como pendiente sin sumarlo al efectivo', f
     $this->get(route('pendientes.index'))
         ->assertOk()
         ->assertSee('Mesa 4')
-        ->assertSee('$1.500,00');
+        ->assertSee('$1.500,00')
+        ->assertSee('Editar')
+        ->assertSee('Eliminar')
+        ->assertSee('data-url="'.route('pendientes.update', $pendiente->id).'"', false)
+        ->assertSee('action="'.route('pendientes.destroy', $pendiente->id).'"', false);
+
+    $this->put(route('pendientes.update', $pendiente->id), [
+        'monto' => '1750.00',
+    ])->assertRedirect(route('pendientes.index'));
+
+    $this->assertDatabaseHas('pendientes', [
+        'id' => $pendiente->id,
+        'monto' => '1750.00',
+    ]);
+
+    $this->delete(route('pendientes.destroy', $pendiente->id))
+        ->assertRedirect(route('pendientes.index'));
+
+    $this->assertDatabaseMissing('pendientes', ['id' => $pendiente->id]);
+    $this->assertDatabaseHas('registro_pago', [
+        'fk_id_pedido' => $pedidoIds[0],
+        'fk_tipo_pago' => $tipoPagoPendienteId,
+    ]);
 });

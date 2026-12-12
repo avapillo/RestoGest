@@ -39,6 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // ELEMENTOS
 // ============================================================
 
+// Recupera los controles principales del panel de caja.
 function obtenerElementosCaja() {
 
     return {
@@ -55,6 +56,7 @@ function obtenerElementosCaja() {
 // CARGAR ESTADO REAL DE LA CAJA
 // ============================================================
 
+// Consulta la API y actualiza el estado de caja y los montos visibles.
 function cargarEstadoCaja() {
 
     fetch(API_ESTADO)
@@ -97,6 +99,7 @@ function cargarEstadoCaja() {
 
 }
 
+// Conecta el botón de configuración con el modal del monto inicial de caja.
 function inicializarMontoInicial() {
     const modal = document.getElementById('modal-monto-inicial');
     const formulario = document.getElementById('formulario-monto-inicial');
@@ -109,12 +112,14 @@ function inicializarMontoInicial() {
         return;
     }
 
+    // Cierra el modal y restaura el valor seleccionado antes de abrirlo.
     const cerrarModal = () => {
         campo.value = montoInicialSeleccionado.toFixed(2);
         modal.hidden = true;
         botonAbrir.focus();
     };
 
+    // #btn-configurar-monto abre la grilla de configuración del monto inicial.
     botonAbrir.addEventListener('click', () => {
         campo.value = montoInicialSeleccionado.toFixed(2);
         modal.hidden = false;
@@ -136,6 +141,7 @@ function inicializarMontoInicial() {
         }
     });
 
+    // Valida el monto y lo actualiza en el resumen sin enviarlo directamente.
     formulario.addEventListener('submit', evento => {
         evento.preventDefault();
         const monto = Number(campo.value);
@@ -157,6 +163,7 @@ function inicializarMontoInicial() {
 // BOTONES
 // ============================================================
 
+// Vincula los botones de abrir/cerrar caja y el cierre del aviso.
 function inicializarControlesCaja() {
 
     const { btnAbrir, btnCerrar } = obtenerElementosCaja();
@@ -172,11 +179,11 @@ function inicializarControlesCaja() {
     }
 
 
-    // ABRIR CAJA
+    // #btn-abrir-caja ejecuta la apertura de caja.
     btnAbrir.addEventListener('click', abrirCaja);
 
 
-    // CERRAR CAJA
+    // #btn-cerrar-caja ejecuta el cierre de caja.
     btnCerrar.addEventListener('click', cerrarCaja);
 
     btnCerrarMensaje?.addEventListener('click', () => {
@@ -196,6 +203,7 @@ function inicializarControlesCaja() {
 // ABRIR CAJA
 // ============================================================
 
+// Envía el monto inicial a la API y refleja la caja recién abierta.
 function abrirCaja() {
 
     if (cajaAbierta) {
@@ -267,6 +275,7 @@ function abrirCaja() {
 // CERRAR CAJA
 // ============================================================
 
+// Solicita confirmación, envía los gastos y cierra la caja en el servidor.
 function cerrarCaja() {
     const monto = (acumuladoPagos + acumuladoCobrosPendientes).toFixed(2);
 
@@ -370,6 +379,7 @@ function cerrarCaja() {
 // REGISTRAR PAGO
 // ============================================================
 
+// Registra un pago adicional en la caja abierta; queda expuesta para llamadas desde otras vistas.
 window.registrarNuevoPago = function(monto) {
 
     if (!cajaAbierta) {
@@ -440,6 +450,7 @@ window.registrarNuevoPago = function(monto) {
 // ACTUALIZAR INTERFAZ
 // ============================================================
 
+// Sincroniza los montos, controles y mensajes visibles con el estado actual.
 function actualizarInterfazCaja() {
 
     const {
@@ -476,6 +487,7 @@ function actualizarInterfazCaja() {
 
 }
 
+// Muestra el monto inicial seleccionado en el resumen del panel.
 function actualizarResumenMontoInicial() {
     const resumen = document.getElementById('monto-inicial-resumen');
 
@@ -489,6 +501,7 @@ function actualizarResumenMontoInicial() {
 // FORMATO DEL MONTO
 // ============================================================
 
+// Convierte un importe a texto con separadores y dos decimales argentinos.
 function formatearMonto(monto) {
 
     return parseFloat(monto || 0).toLocaleString('es-AR', {
@@ -506,6 +519,7 @@ function formatearMonto(monto) {
 // TOKEN CSRF
 // ============================================================
 
+// Recupera el token CSRF del meta tag para las solicitudes POST.
 function obtenerTokenCSRF() {
 
     const meta = document.querySelector('meta[name="csrf-token"]');
@@ -519,6 +533,7 @@ function obtenerTokenCSRF() {
 // REGISTRO DE GASTOS
 // ============================================================
 
+// Inicializa el modal, la grilla de gastos y su almacenamiento local.
 function inicializarRegistroGastos() {
 
     const botonAbrir = document.getElementById('btn-abrir-gastos');
@@ -545,6 +560,7 @@ function inicializarRegistroGastos() {
     let gastos = cargarGastos();
     gastosPendientesCierre = gastos;
 
+    // Lee y valida los gastos guardados en localStorage.
     function cargarGastos() {
         try {
             const guardados = JSON.parse(localStorage.getItem(claveAlmacenamiento) || '[]');
@@ -561,6 +577,7 @@ function inicializarRegistroGastos() {
         }
     }
 
+    // Persiste los gastos y actualiza la lista enviada al cierre de caja.
     function guardarGastos() {
         try {
             localStorage.setItem(claveAlmacenamiento, JSON.stringify(gastos));
@@ -573,6 +590,7 @@ function inicializarRegistroGastos() {
         }
     }
 
+    // Evita que se quite la última fila vacía del formulario de gastos.
     function actualizarFilas() {
         const filasActuales = [...filas.querySelectorAll('.fila-form-gasto')];
         filasActuales.forEach(fila => {
@@ -580,6 +598,7 @@ function inicializarRegistroGastos() {
         });
     }
 
+    // Dibuja la grilla de gastos y su total en el modal.
     function renderizarGastos() {
         const suma = gastos.reduce((acumulado, gasto) => acumulado + Number(gasto.amount), 0);
         total.textContent = formatoMoneda.format(suma);
@@ -617,16 +636,19 @@ function inicializarRegistroGastos() {
         });
     }
 
+    // Muestra la grilla/formulario de gastos y enfoca su primer campo.
     function abrirModal() {
         modal.hidden = false;
         filas.querySelector('input[name="producto[]"]')?.focus();
     }
 
+    // Oculta el modal de gastos y devuelve el foco al botón que lo abrió.
     function cerrarModal() {
         modal.hidden = true;
         botonAbrir.focus();
     }
 
+    // #btn-abrir-gastos abre la grilla para registrar gastos.
     botonAbrir.addEventListener('click', abrirModal);
     botonCerrar?.addEventListener('click', cerrarModal);
     botonCancelar?.addEventListener('click', cerrarModal);
@@ -639,12 +661,14 @@ function inicializarRegistroGastos() {
         if (evento.key === 'Escape' && !modal.hidden) cerrarModal();
     });
 
+    // #btn-agregar-fila-gasto crea otra fila de captura en la grilla.
     botonAgregar?.addEventListener('click', () => {
         filas.append(plantilla.content.cloneNode(true));
         actualizarFilas();
         filas.querySelector('.fila-form-gasto:last-child input[name="producto[]"]')?.focus();
     });
 
+    // .btn-quitar-fila-gasto quita una fila de captura si queda otra disponible.
     filas.addEventListener('click', evento => {
         const botonQuitar = evento.target.closest('.btn-quitar-fila-gasto');
         if (!botonQuitar || filas.querySelectorAll('.fila-form-gasto').length === 1) return;
@@ -653,6 +677,7 @@ function inicializarRegistroGastos() {
         actualizarFilas();
     });
 
+    // .btn-eliminar-gasto quita de la grilla un gasto ya guardado localmente.
     lista.addEventListener('click', evento => {
         const botonQuitar = evento.target.closest('.btn-eliminar-gasto');
         if (!botonQuitar) return;
@@ -676,6 +701,7 @@ function inicializarRegistroGastos() {
         renderizarGastos();
     });
 
+    // Valida las filas, las guarda y actualiza la grilla del modal.
     formulario.addEventListener('submit', evento => {
         evento.preventDefault();
         const nombreValido = /^\p{L}[\p{L}\p{M}]*(?: \p{L}[\p{L}\p{M}]*)*$/u;
@@ -736,6 +762,7 @@ function inicializarRegistroGastos() {
 // CARGAR HISTORIAL
 // ============================================================
 
+// Solicita al servidor el historial de cierres de caja.
 function solicitarDatosServidor() {
 
     const etiquetaEstado =
@@ -787,6 +814,7 @@ function solicitarDatosServidor() {
 // CONSTRUIR TABLA
 // ============================================================
 
+// Convierte cada cierre recibido en una fila de la grilla del historial de caja.
 function construirFilasTabla(registrosCaja) {
 
     const cuerpoTabla =

@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+  // Oculta las contraseñas y restablece el texto accesible de sus botones.
   const ocultarCamposContrasenia = contenedor => {
     contenedor.querySelectorAll('[data-toggle-password]').forEach(button => {
       const input = document.getElementById(button.dataset.togglePassword);
@@ -10,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   };
 
+  // Los botones data-toggle-password muestran u ocultan el campo de contraseña asociado.
   document.querySelectorAll('[data-toggle-password]').forEach(button => {
     button.addEventListener('click', () => {
       const input = document.getElementById(button.dataset.togglePassword);
@@ -30,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalUsuario = document.getElementById('modalUsuario');
   const formUsuario = document.getElementById('formUsuario');
 
+  // #btnAbrirNuevoUsuario abre la grilla de alta y reinicia sus campos de contraseña y roles.
   if (btnAbrirModalUsuario && modalUsuario) {
     btnAbrirModalUsuario.addEventListener('click', () => {
       ocultarCamposContrasenia(modalUsuario);
@@ -67,6 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const inputEditarRolId = document.getElementById('edit_rol_id');
   const inputEditarRolNombre = document.getElementById('edit_rol_nombre');
 
+  // Obtiene el HTML de la grilla de roles desde la URL configurada en #listaRoles.
   const cargarRoles = async () => {
     if (!listaRoles) return;
 
@@ -83,6 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
+  // #btnAbrirModalRoles abre la grilla y actualiza sus registros desde el servidor.
   if (btnAbrirModalRoles && modalRoles) {
     btnAbrirModalRoles.addEventListener('click', () => {
       modalRoles.classList.remove('hidden');
@@ -97,6 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (listaRoles) {
+    // Los botones .btn-modificar-rol de la grilla abren el formulario del rol seleccionado.
     listaRoles.addEventListener('click', event => {
       const botonEditarRol = event.target.closest('.btn-modificar-rol');
       if (!botonEditarRol) return;
@@ -116,6 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   // FUNCIÓN AUXILIAR PARA CREAR Y ELIMINAR SELECTS
   // ==========================================
+  // Construye un selector de rol y su botón para quitarlo del formulario.
   function crearComboRol(valorSeleccionado = '') {
     // Clonamos las opciones del primer select que ya existe en el HTML
     const selectBase = document.querySelector('select[name="roles[]"]') || document.getElementById('id_rol_usuario');
@@ -156,7 +163,9 @@ document.addEventListener('DOMContentLoaded', () => {
     return div;
   }
 
+  // Mantiene las selecciones de roles consistentes y trata al rol administrador como exclusivo.
   function configurarRolesExclusivos(contenedor, btnAgregar) {
+    // Revisa los selectores: si hay administrador, elimina los roles adicionales.
     const actualizar = () => {
       const selects = [...contenedor.querySelectorAll('select[name="roles[]"]')];
       const selectAdmin = selects.find(select => {
@@ -194,7 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return actualizar;
   }
 
-  // Botón "➕ Agregar otro rol" en el Modal de Nuevo Usuario
+  // #btnAgregarComboNuevo agrega un selector a la grilla del formulario de alta.
   const btnAgregarRolNuevo = document.getElementById('btnAgregarComboNuevo');
   const contenedorNuevo = document.getElementById('contenedorCombosNuevo');
   const actualizarRolesNuevo = contenedorNuevo
@@ -222,7 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ? configurarRolesExclusivos(contenedorEditar, btnAgregarRolEditar)
     : () => {};
 
-  // Botón "➕ Agregar otro rol" en el Modal de Edición
+  // #btnAgregarComboEditar agrega un selector a la grilla de edición.
   if (btnAgregarRolEditar && contenedorEditar) {
     btnAgregarRolEditar.addEventListener('click', () => {
       contenedorEditar.appendChild(crearComboRol());
@@ -230,7 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Evento al presionar "✏️ Modificar" en las tarjetas
+  // Los botones .btn-modificar de las tarjetas cargan y abren la grilla de edición de usuario.
   document.querySelectorAll('.btn-modificar').forEach(boton => {
     boton.addEventListener('click', () => {
       const id = boton.getAttribute('data-id');

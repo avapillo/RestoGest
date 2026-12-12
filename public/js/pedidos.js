@@ -74,6 +74,7 @@ botonesCobrar.forEach(boton => {
     return cajaAbierta;
   };
 
+  // Comprueba la caja al cargar la grilla de mesas y habilita o bloquea sus acciones.
   actualizarEstadoCaja();
 
   const btnAbrirModalSecciones = document.getElementById('btnAbrirModalSecciones');
@@ -109,6 +110,7 @@ botonesCobrar.forEach(boton => {
   };
 
   if (btnAbrirModalSecciones && modalSecciones) {
+    // #btnAbrirModalSecciones abre la grilla de secciones y solicita sus registros.
     btnAbrirModalSecciones.addEventListener('click', () => {
       modalSecciones.classList.remove('hidden');
       cargarSecciones();
@@ -120,6 +122,7 @@ botonesCobrar.forEach(boton => {
   }
 
   if (listaSecciones) {
+    // .btn-modificar-seccion de la grilla abre el formulario de edición de sección.
     listaSecciones.addEventListener('click', event => {
       const botonEditar = event.target.closest('.btn-modificar-seccion');
       if (!botonEditar) return;
@@ -199,6 +202,7 @@ botonesCobrar.forEach(boton => {
   const btnAgregarPedidoDesdeModificar = document.getElementById('btnAgregarPedidoDesdeModificar');
 
 if (btnAgregarPedidoDesdeModificar) {
+// Este botón prepara una nueva grilla de pedido conservando la mesa y sección actuales.
   btnAgregarPedidoDesdeModificar.addEventListener('click', () => {
     const seccionId = inputSeccion.value;
     const mesaId = inputMesa.value;
@@ -215,6 +219,7 @@ if (btnAgregarPedidoDesdeModificar) {
 }
 
   if (modalProducto) {
+    // .btn-tomar-pedido abre la grilla para cargar productos en el pedido de esa mesa.
     botonesAbrirModalPedido.forEach(boton => boton.addEventListener('click', async () => {
       if (!await actualizarEstadoCaja()) return;
 
@@ -236,6 +241,7 @@ if (btnAgregarPedidoDesdeModificar) {
   }
 
   if (btnAbrirModalMesa && modalMesa) {
+    // #btnAbrirModalMesa muestra la grilla/formulario para registrar una mesa.
     btnAbrirModalMesa.addEventListener('click', () => modalMesa.classList.remove('hidden'));
   }
 
@@ -281,6 +287,7 @@ if (btnAgregarPedidoDesdeModificar) {
       });
     });
 
+    // Los botones data-accion agregan o quitan filas en la grilla de productos del pedido.
     listaProductosPedido.addEventListener('click', event => {
       const boton = event.target.closest('[data-accion]');
       if (!boton) return;
@@ -322,6 +329,7 @@ if (btnAgregarPedidoDesdeModificar) {
     });
   }
 
+  // .btn-pedido-modificar abre la grilla del pedido con sus productos para editarlo.
   document.querySelectorAll('.btn-pedido-modificar:not(:disabled)').forEach(boton => {
     boton.addEventListener('click', () => {
       // El modal de creación se reutiliza para editar: se carga el pedido y se
@@ -375,6 +383,7 @@ if (btnAgregarPedidoDesdeModificar) {
     nombreClientePendiente.required = esPendiente;
   };
 
+  // Al elegir "Cobro Pendiente" muestra los campos del cliente en el modal de pago.
   tipoPagoSelect?.addEventListener('change', actualizarCamposPendiente);
 
   btnCerrarErrorPedido?.addEventListener('click', () => modalMensajePedidoIncompleto.remove());
@@ -385,6 +394,7 @@ if (btnAgregarPedidoDesdeModificar) {
     }
   });
 
+   // .btn-pedido-cobrar abre la grilla de cobro para un pedido o para el consumo de mesa.
    botonesCobrar.forEach(boton => {
     boton.addEventListener('click', async () => {
       if (!await actualizarEstadoCaja()) return;
@@ -416,6 +426,7 @@ if (btnAgregarPedidoDesdeModificar) {
   }
 
   if (formCobrar) {
+    // Impide enviar la grilla de cobro si la caja se cerró mientras estaba abierta.
     formCobrar.addEventListener('submit', event => {
       // Se vuelve a validar el estado justo antes de enviar el cobro.
       if (!cajaAbierta) {
@@ -428,7 +439,7 @@ if (btnAgregarPedidoDesdeModificar) {
     });
   }
 
-  // Filtro por secciones
+  // .btn-filtro navega a la grilla de mesas de la sección seleccionada.
   document.querySelectorAll('.btn-filtro').forEach(boton => {
     boton.addEventListener('click', () => {
       const seccionId = boton.getAttribute('data-id');

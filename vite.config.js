@@ -3,6 +3,7 @@ import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import tailwindcss from '@tailwindcss/vite';
 
+// Configura los puntos de entrada, recarga de Laravel, fuentes y Tailwind para Vite.
 export default defineConfig({
     plugins: [
         laravel({

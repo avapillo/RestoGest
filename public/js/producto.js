@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalProducto = document.getElementById('modalProducto');
   const formProducto = document.getElementById('formProducto');
 
+  // El botón #btnAbrirModalProducto muestra la grilla/formulario de alta de producto.
   if (btnAbrirModalProducto && modalProducto) {
     btnAbrirModalProducto.addEventListener('click', () => {
       modalProducto.classList.remove('hidden');
@@ -33,7 +34,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const inputEditarCategoriaNombre = document.getElementById('edit_categoria_nombre');
   const btnCerrarEditarCategoria = document.getElementById('btnCerrarEditarCategoria');
 
-  // Muestra un mensaje de carga mientras se obtienen las categorías desde el servidor
+  /**
+   * Solicita al servidor el listado HTML de categorías y lo inserta en el modal.
+   * La URL se obtiene del atributo data-url de #listaCategorias.
+   */
   const cargarCategorias = async () => {
     if (!listaCategorias) return;
 
@@ -51,6 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
+  // #btnAbrirModalCategoria abre la grilla de categorías y carga sus registros.
   if (btnAbrirModalCategoria && modalCategoria) {
     btnAbrirModalCategoria.addEventListener('click', () => {
       modalCategoria.classList.remove('hidden');
@@ -66,6 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (listaCategorias) {
+    // Los botones .btn-modificar-categoria de la grilla cargada abren el modal de edición.
     listaCategorias.addEventListener('click', event => {
       const botonEditar = event.target.closest('.btn-modificar-categoria');
       if (!botonEditar) return;
@@ -92,6 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const inputEditPrecio = document.getElementById('edit_precio');
   const selectEditCategoria = document.getElementById('edit_fk_id_categoria'); // ✅ Corregido typo
 
+  // Cada botón .btn-modificar de una tarjeta de producto carga y abre su grilla de edición.
   document.querySelectorAll('.btn-modificar').forEach(boton => {
     boton.addEventListener('click', () => {
       // Obtenemos los datos desde los atributos data-* de la tarjeta
@@ -116,9 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ----------------------------------------------------
-  // 4. FILTRADO POR CATEGORÍAS
-  // ----------------------------------------------------
+  // Los botones .btn-filtro actualizan la grilla de productos por categoría vía URL.
   document.querySelectorAll('.btn-filtro').forEach(boton => {
     boton.addEventListener('click', () => {
       const categoriaId = boton.getAttribute('data-id');

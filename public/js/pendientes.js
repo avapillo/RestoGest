@@ -1,6 +1,4 @@
-// Variables y elementos del DOM
-
-// Estos son botones utilizados para abrir las grillas de registro de cliente y movimiento, y para cerrar los modales.
+// Elementos del formulario de registro, selección de cliente y mensajes de estado.
 const altaForm = document.getElementById('formNuevoRegistro');
 const nombreInput = document.getElementById('nombre');
 const clienteIdInput = document.getElementById('cliente_id');
@@ -10,11 +8,13 @@ const statusMessage = document.getElementById('estadoAltaCliente');
 const selectionMessage = document.getElementById('seleccionCliente');
 const registerButton = document.getElementById('btnRegistrarCliente');
 
+// Muestra un mensaje en pantalla; lo oculta cuando el texto está vacío.
 function setMessage(element, message) {
     element.textContent = message;
     element.hidden = message === '';
 }
 
+// Construye la grilla de coincidencias para elegir un cliente o registrar un homónimo.
 function renderMatches(clients, nombre) {
     matchesPanel.replaceChildren();
     matchesPanel.hidden = false;
@@ -75,6 +75,7 @@ function renderMatches(clients, nombre) {
     altaForm.dataset.checkedName = nombre;
 }
 
+// Formatea una cantidad como moneda argentina para mostrarla en la interfaz.
 function formatAmount(amount) {
     return Number(amount).toLocaleString('es-AR', {
         style: 'currency',
@@ -85,6 +86,7 @@ function formatAmount(amount) {
 if (altaForm) {
     let checkingName = false;
 
+    // Al pulsar Registrar, busca coincidencias antes de enviar el formulario de alta.
     altaForm.addEventListener('submit', async event => {
         const nombre = nombreInput.value.trim();
 
@@ -157,6 +159,7 @@ if (altaForm) {
         }
     });
 
+    // Cambiar el nombre invalida la selección previa y oculta la grilla de coincidencias.
     nombreInput.addEventListener('input', () => {
         delete altaForm.dataset.checkedName;
         delete altaForm.dataset.readyToSubmit;
@@ -174,6 +177,7 @@ const searchForm = document.getElementById('formBuscarClientes');
 const searchInput = document.getElementById('busquedaCliente');
 const searchResults = document.getElementById('resultadosBusqueda');
 
+// Añade una celda de texto a una fila de la grilla de resultados de búsqueda.
 function appendCell(row, value, className = '') {
     const cell = document.createElement('td');
     cell.textContent = value;
@@ -184,6 +188,7 @@ function appendCell(row, value, className = '') {
 }
 
 if (searchForm) {
+    // El botón Buscar solicita clientes/movimientos y dibuja la grilla de resultados.
     searchForm.addEventListener('submit', async event => {
         event.preventDefault();
         const query = searchInput.value.trim();
@@ -252,6 +257,7 @@ if (searchForm) {
 const modalPendiente = document.getElementById('modalEditarPendiente');
 const formularioEditar = document.getElementById('formEditarPendiente');
 
+// Los botones Editar de cada movimiento abren el modal y cargan sus datos.
 document.querySelectorAll('.btn-editar-pendiente').forEach(button => {
     button.addEventListener('click', function () {
         formularioEditar.action = this.dataset.url;
@@ -262,6 +268,7 @@ document.querySelectorAll('.btn-editar-pendiente').forEach(button => {
     });
 });
 
+// Oculta el modal de edición del movimiento.
 function cerrarModalPendiente() {
     modalPendiente.hidden = true;
 }
@@ -284,6 +291,7 @@ const modalCobrarPendiente = document.getElementById('modalCobrarPendiente');
 const formularioCobrarPendiente = document.getElementById('formCobrarPendiente');
 const montoCobroPendiente = document.getElementById('montoCobroPendiente');
 
+// Los botones Cobrar de cada movimiento abren el modal con saldo y cliente.
 document.querySelectorAll('.btn-cobrar-pendiente').forEach(button => {
     button.addEventListener('click', function () {
         formularioCobrarPendiente.action = this.dataset.url;
@@ -296,6 +304,7 @@ document.querySelectorAll('.btn-cobrar-pendiente').forEach(button => {
     });
 });
 
+// Oculta el modal para registrar el pago total o parcial de una cuenta.
 function cerrarModalCobroPendiente() {
     modalCobrarPendiente.hidden = true;
 }

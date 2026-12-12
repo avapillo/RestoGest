@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // Cada .btn-filtro navega a la grilla correspondiente a la sección seleccionada.
     document.querySelectorAll('.btn-filtro').forEach(boton => {
         boton.addEventListener('click', () => {
             const seccionID = boton.getAttribute('data-id');

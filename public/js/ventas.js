@@ -22,11 +22,13 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeRequest;
   let detailRequest;
 
+  // Actualiza el mensaje de estado y su estilo de error.
   function setStatus(message, isError = false) {
     status.textContent = message;
     status.classList.toggle('error', isError);
   }
 
+  // Añade una celda segura de texto y los metadatos de accesibilidad opcionales.
   function addCell(row, value, className = '', label = '') {
     const cell = document.createElement('td');
     cell.textContent = value ?? '-';
@@ -35,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
     row.append(cell);
   }
 
+  // Presenta la fecha de pago en el formato local de la aplicación.
   function formatPaymentDate(value) {
     if (!value) return '-';
 
@@ -45,6 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return time ? `${formattedDate} ${time.slice(0, 5)}` : formattedDate;
   }
 
+  // Dibuja en la grilla la página de ventas recibida desde la API.
   function renderRows(rows) {
     tbody.replaceChildren();
 
@@ -87,6 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Dibuja las filas de productos dentro del modal de detalle de una venta.
   function renderSaleDetails(details) {
     detailLocation.textContent = details.para_llevar
       ? 'Pedido para llevar'
@@ -119,6 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Consulta y muestra los detalles de la venta seleccionada.
   async function loadSaleDetails(paymentId) {
     detailRequest?.abort();
     const request = new AbortController();
@@ -157,11 +163,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // Doble clic en el monto de una fila abre la grilla de detalle de la venta.
   tbody.addEventListener('dblclick', event => {
     const amountCell = event.target.closest('[data-venta-id]');
     if (amountCell) loadSaleDetails(amountCell.dataset.ventaId);
   });
 
+  // Enter o Espacio en el monto de la fila también abre el detalle.
   tbody.addEventListener('keydown', event => {
     const amountCell = event.target.closest('[data-venta-id]');
     if (amountCell && (event.key === 'Enter' || event.key === ' ')) {
@@ -176,6 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (event.target === detailDialog) detailDialog.close();
   });
 
+  // Consulta la página de ventas con los filtros y actualiza su grilla y paginación.
   async function loadSales(page = 1) {
     activeRequest?.abort();
     const request = new AbortController();
@@ -225,6 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // El botón Buscar ventas actualiza la grilla desde la primera página.
   form.addEventListener('submit', event => {
     event.preventDefault();
     loadSales(1);
@@ -234,6 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.setTimeout(() => loadSales(1), 0);
   });
 
+  // Los botones de paginación recorren la grilla de ventas.
   previousButton.addEventListener('click', () => {
     if (currentPage > 1) loadSales(currentPage - 1);
   });
@@ -260,6 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }));
   let productRequest;
 
+  // Actualiza las opciones de la grilla de productos según la categoría elegida.
   function updateProductOptions() {
     const categoryId = categorySelect.value;
     productSelect.replaceChildren();
@@ -277,6 +289,7 @@ document.addEventListener('DOMContentLoaded', () => {
     productSelect.disabled = false;
   }
 
+  // Dibuja los productos más vendidos en la grilla correspondiente.
   function renderProducts(products) {
     productRows.replaceChildren();
 
@@ -300,6 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Consulta los productos más vendidos con los filtros seleccionados.
   async function loadProducts() {
     productRequest?.abort();
     const request = new AbortController();
@@ -342,6 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // El botón Buscar productos carga la grilla de resultados filtrada.
   productForm.addEventListener('submit', event => {
     event.preventDefault();
     loadProducts();
@@ -354,6 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 0);
   });
 
+  // Al elegir categoría, restringe la grilla desplegable a sus productos.
   categorySelect.addEventListener('change', updateProductOptions);
   updateProductOptions();
   loadProducts();
@@ -371,6 +387,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let expenseLastPage = 1;
   let expenseRequest;
 
+  // Dibuja los gastos consultados en la grilla y muestra su fecha de cierre.
   function renderExpenses(expenses) {
     expenseRows.replaceChildren();
 
@@ -405,6 +422,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Consulta una página de gastos con los filtros de fecha seleccionados.
   async function loadExpenses(page = 1) {
     expenseRequest?.abort();
     const request = new AbortController();
@@ -458,6 +476,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // El botón Buscar gastos actualiza la grilla desde la primera página.
   expensesForm.addEventListener('submit', event => {
     event.preventDefault();
     loadExpenses(1);
@@ -467,6 +486,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.setTimeout(() => loadExpenses(1), 0);
   });
 
+  // Los botones de paginación recorren la grilla de gastos.
   expensePreviousButton.addEventListener('click', () => {
     if (expenseCurrentPage > 1) loadExpenses(expenseCurrentPage - 1);
   });

@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-// Filtrado de secciones vía parámetros GET
+// Los botones .btn-filtro recargan la grilla de mesas con la sección seleccionada.
 document.querySelectorAll('.btn-filtro').forEach(boton => {
   boton.addEventListener('click', () => {
     const seccionId = boton.getAttribute('data-id');
@@ -12,7 +12,7 @@ document.querySelectorAll('.btn-filtro').forEach(boton => {
     }
   });
 });
-  // 2. Modal de Modificación de Pedido (Grilla de Productos)
+  // .btnAbrirModalEditar abre la grilla del pedido para cambiar cantidades o quitar ítems.
   const modalEditar = document.getElementById('modalEditarPedido');
   const btnCerrarModalEditar = document.getElementById('btnCerrarModalEditar');
   const lblMesaEditar = document.getElementById('lblMesaEditar');
@@ -56,7 +56,7 @@ document.querySelectorAll('.btn-filtro').forEach(boton => {
     });
   }
 
-  // 3. Modal de Pago
+  // .btnAbrirModalPago abre la grilla de cobro y carga pedido, mesa y monto.
   const modalPago = document.getElementById('modalPago');
   const btnCerrarModalPago = document.getElementById('btnCerrarModalPago');
   const lblNumeroMesa = document.getElementById('lblNumeroMesa');

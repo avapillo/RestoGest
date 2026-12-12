@@ -146,5 +146,5 @@ clientes 1 ---- * pendientes
 - `Pendiente::cliente()` utiliza `belongsTo`.
 - `pendientes.cliente_id` apunta a `clientes.id`.
 - `Pendiente::mesa()` utiliza `belongsTo` para los saldos creados al cobrar una mesa a crédito.
-- `pendientes.fk_id_pedido` y `pendientes.fk_id_mesa` identifican el origen del saldo y evitan su edición o eliminación manual.
+- `pendientes.fk_id_pedido` y `pendientes.fk_id_mesa` identifican el origen del saldo.
 - Al pasar un pedido a pendiente se registra `Cobro Pendiente` en `registro_pago` para cerrar el pedido sin sumar ese importe al efectivo; los cobros posteriores sí se registran como ingresos de caja.

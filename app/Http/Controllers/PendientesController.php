@@ -77,12 +77,6 @@ class PendientesController extends Controller
 
         $pendiente = Pendiente::with('cliente')->findOrFail($id);
 
-        if ($pendiente->fk_id_pedido !== null || $pendiente->fk_id_mesa !== null) {
-            throw ValidationException::withMessages([
-                'monto' => 'El saldo asociado a un pedido o consumo de mesa no se puede modificar manualmente.',
-            ]);
-        }
-
         if (isset($datos['nombre']) && $datos['nombre'] !== $pendiente->cliente->nombre) {
             throw ValidationException::withMessages([
                 'nombre' => 'El nombre identifica al cliente y no se puede cambiar al editar un movimiento.',
@@ -164,13 +158,6 @@ class PendientesController extends Controller
     public function destroy($id)
     {
         $pendiente = Pendiente::findOrFail($id);
-
-        if ($pendiente->fk_id_pedido !== null || $pendiente->fk_id_mesa !== null) {
-            throw ValidationException::withMessages([
-                'pendiente' => 'El saldo asociado a un pedido o consumo de mesa se debe cobrar desde Pendientes y no se puede eliminar manualmente.',
-            ]);
-        }
-
         $pendiente->delete();
 
         return redirect()->route('pendientes.index')

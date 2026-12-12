@@ -29,6 +29,21 @@
     padding: 20px 20px 0;
 }
 
+.pendientes-navegacion-registros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+}
+
+.pendientes-navegacion-registros a {
+    text-decoration: none;
+}
+
+.pendientes-navegacion-registros a.activa {
+    background: #121a2b;
+}
+
 /* FORMULARIO */
 
 .pendientes-formulario {

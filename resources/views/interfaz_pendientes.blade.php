@@ -187,99 +187,142 @@
 
         <!-- HISTORIAL DE MOVIMIENTOS -->
         <section class="pendientes-panel pendientes-panel-tabla">
-            <h2 class="pendientes-panel-titulo pendientes-panel-titulo-tabla">Movimientos recientes</h2>
+            <h2 class="pendientes-panel-titulo pendientes-panel-titulo-tabla">
+                {{ $vista === 'cobros' ? 'Historial de cobros a cuentas pendientes' : 'Movimientos recientes' }}
+            </h2>
 
             <div class="pendientes-tabla-envoltura">
                 <table class="pendientes-tabla">
                     <thead>
                         <tr>
-                            <th>Fecha del registro</th>
-                            <th>Cliente</th>
-                            <th>DNI (últimos 4)</th>
-                            <th>Monto</th>
-                            <th>Origen</th>
-                            <th>Acciones</th>
+                            @if ($vista === 'cobros')
+                                <th>Fecha del cobro</th>
+                                <th>Cliente</th>
+                                <th>Monto cobrado</th>
+                                <th>Registro</th>
+                            @else
+                                <th>Fecha del registro</th>
+                                <th>Cliente</th>
+                                <th>DNI (últimos 4)</th>
+                                <th>Monto</th>
+                                <th>Origen</th>
+                                <th>Acciones</th>
+                            @endif
                         </tr>
                     </thead>
 
                     <tbody>
-                        @forelse ($pendientes as $pendiente)
-                            <tr>
-                                <td data-label="Fecha">
-                                    {{ $pendiente->fecha_registro?->format('d/m/Y H:i') ?? '—' }}
-                                </td>
+                        @if ($vista === 'cobros')
+                            @forelse ($cobrosPendientes as $cobro)
+                                <tr>
+                                    <td data-label="Fecha del cobro">
+                                        {{ $cobro->fecha_pago ? \Illuminate\Support\Carbon::parse($cobro->fecha_pago)->format('d/m/Y') : '—' }}
+                                    </td>
+                                    <td data-label="Cliente">{{ $cobro->cliente_nombre ?? 'No registrado' }}</td>
+                                    <td data-label="Monto cobrado" class="pendientes-monto">
+                                        ${{ number_format((float) $cobro->monto, 2, ',', '.') }}
+                                    </td>
+                                    <td data-label="Registro">#{{ $cobro->id_registro }}</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="pendientes-vacio">
+                                        Todavía no hay cobros de cuentas pendientes.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        @else
+                            @forelse ($pendientes as $pendiente)
+                                <tr>
+                                    <td data-label="Fecha">
+                                        {{ $pendiente->fecha_registro?->format('d/m/Y H:i') ?? '—' }}
+                                    </td>
 
-                                <td data-label="Cliente">
-                                    {{ $pendiente->cliente->nombre }}
-                                </td>
+                                    <td data-label="Cliente">
+                                        {{ $pendiente->cliente->nombre }}
+                                    </td>
 
-                                <td data-label="DNI (últimos 4)">
-                                    {{ $pendiente->cliente->dni_ultimos_4 ?? '—' }}
-                                </td>
+                                    <td data-label="DNI (últimos 4)">
+                                        {{ $pendiente->cliente->dni_ultimos_4 ?? '—' }}
+                                    </td>
 
-                                <td data-label="Monto" class="pendientes-monto">
-                                    ${{ number_format((float) $pendiente->monto, 2, ',', '.') }}
-                                </td>
+                                    <td data-label="Monto" class="pendientes-monto">
+                                        ${{ number_format((float) $pendiente->monto, 2, ',', '.') }}
+                                    </td>
 
-                                <td data-label="Origen">
-                                    @if ($pendiente->fk_id_pedido)
-                                        Pedido #{{ $pendiente->fk_id_pedido }}
-                                    @elseif ($pendiente->fk_id_mesa)
-                                        Mesa {{ $pendiente->mesa?->numero_mesa ?? $pendiente->fk_id_mesa }}
-                                    @else
-                                        Manual
-                                    @endif
-                                </td>
+                                    <td data-label="Origen">
+                                        @if ($pendiente->fk_id_pedido)
+                                            Pedido #{{ $pendiente->fk_id_pedido }}
+                                        @elseif ($pendiente->fk_id_mesa)
+                                            Mesa {{ $pendiente->mesa?->numero_mesa ?? $pendiente->fk_id_mesa }}
+                                        @else
+                                            Manual
+                                        @endif
+                                    </td>
 
-                                <td data-label="Acciones">
-                                    <div class="pendientes-acciones">
-                                        <button
-                                            type="button"
-                                            class="pendientes-btn-cobrar btn-cobrar-pendiente"
-                                            data-url="{{ route('pendientes.cobrar', $pendiente->id) }}"
-                                            data-nombre="{{ $pendiente->cliente->nombre }}"
-                                            data-monto="{{ $pendiente->monto }}">
-                                            💰 Cobrar
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            class="pendientes-btn-editar btn-editar-pendiente"
-                                            data-url="{{ route('pendientes.update', $pendiente->id) }}"
-                                            data-nombre="{{ $pendiente->cliente->nombre }}"
-                                            data-monto="{{ $pendiente->monto }}">
-                                            ✏️ Editar
-                                        </button>
-
-                                        <form
-                                            action="{{ route('pendientes.destroy', $pendiente->id) }}"
-                                            method="POST"
-                                            onsubmit="return confirm('¿Estás seguro de eliminar este pendiente?')">
-
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button type="submit" class="pendientes-btn-eliminar">
-                                                🗑️ Eliminar
+                                    <td data-label="Acciones">
+                                        <div class="pendientes-acciones">
+                                            <button
+                                                type="button"
+                                                class="pendientes-btn-cobrar btn-cobrar-pendiente"
+                                                data-url="{{ route('pendientes.cobrar', $pendiente->id) }}"
+                                                data-nombre="{{ $pendiente->cliente->nombre }}"
+                                                data-monto="{{ $pendiente->monto }}">
+                                                💰 Cobrar
                                             </button>
-                                        </form>
 
-                                    </div>
-                                </td>
-                            </tr>
+                                            <button
+                                                type="button"
+                                                class="pendientes-btn-editar btn-editar-pendiente"
+                                                data-url="{{ route('pendientes.update', $pendiente->id) }}"
+                                                data-nombre="{{ $pendiente->cliente->nombre }}"
+                                                data-monto="{{ $pendiente->monto }}">
+                                                ✏️ Editar
+                                            </button>
 
-                        @empty
-                            <tr>
-                                <td colspan="6" class="pendientes-vacio">
-                                    Todavía no hay movimientos registrados.
-                                </td>
-                            </tr>
-                        @endforelse
+                                            <form
+                                                action="{{ route('pendientes.destroy', $pendiente->id) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('¿Estás seguro de eliminar este pendiente?')">
+
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="pendientes-btn-eliminar">
+                                                    🗑️ Eliminar
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="pendientes-vacio">
+                                        Todavía no hay movimientos registrados.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        @endif
                     </tbody>
                 </table>
             </div>
 
         </section>
+
+        <nav class="pendientes-navegacion-registros" aria-label="Consultas de cuentas pendientes">
+            <a
+                href="{{ route('pendientes.index') }}"
+                class="pendientes-btn-agregar {{ $vista === 'registros' ? 'activa' : '' }}"
+                @if ($vista === 'registros') aria-current="page" @endif>
+                Ver registros de pendientes
+            </a>
+            <a
+                href="{{ route('pendientes.historial-cobros') }}"
+                class="pendientes-btn-agregar {{ $vista === 'cobros' ? 'activa' : '' }}"
+                @if ($vista === 'cobros') aria-current="page" @endif>
+                Ver historial de cobros
+            </a>
+        </nav>
 
         <!-- AVISO INFORMATIVO -->
         <div class="pendientes-aviso">

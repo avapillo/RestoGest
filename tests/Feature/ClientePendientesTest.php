@@ -130,7 +130,9 @@ test('cobra parcialmente un pendiente y lo mantiene fuera del historial de venta
         ->get(route('pendientes.index'))
         ->assertOk()
         ->assertSee('Cobrar pendiente')
-        ->assertSee('Cobro Pendiente');
+        ->assertSee('Cobro Pendiente')
+        ->assertSee('Ver registros de pendientes')
+        ->assertSee('Ver historial de cobros');
 
     $this->post(route('pendientes.cobrar', $pendiente->id), [
         'monto' => '250.50',
@@ -143,6 +145,7 @@ test('cobra parcialmente un pendiente y lo mantiene fuera del historial de venta
     $this->assertDatabaseHas('registro_pago', [
         'monto' => '250.50',
         'fk_tipo_pago' => $tipoPagoId,
+        'cliente_nombre' => 'Ana Pérez',
     ]);
     $this->assertDatabaseHas('caja_estado', [
         'abierta' => true,
@@ -173,6 +176,13 @@ test('cobra parcialmente un pendiente y lo mantiene fuera del historial de venta
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.monto', 40)
         ->assertJsonPath('data.0.metodo_pago', 'Efectivo');
+
+    $this->get(route('pendientes.historial-cobros'))
+        ->assertOk()
+        ->assertSee('Historial de cobros a cuentas pendientes')
+        ->assertSee('Ana Pérez')
+        ->assertSee('$250,50')
+        ->assertSee('Ver registros de pendientes');
 
     $cobroId = DB::table('registro_pago')
         ->where('fk_tipo_pago', $tipoPagoId)

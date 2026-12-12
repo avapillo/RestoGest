@@ -21,7 +21,32 @@ class PendientesController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        return view('interfaz_pendientes', compact('pendientes'));
+        return view('interfaz_pendientes', [
+            'pendientes' => $pendientes,
+            'cobrosPendientes' => collect(),
+            'vista' => 'registros',
+        ]);
+    }
+
+    public function historialCobros()
+    {
+        $cobrosPendientes = DB::table('registro_pago as pago')
+            ->join('tipo_pago as tipo', 'tipo.id', '=', 'pago.fk_tipo_pago')
+            ->where('tipo.tipo_pago', 'Cobro Pendiente')
+            ->orderByDesc('pago.fecha_pago')
+            ->orderByDesc('pago.id_registro')
+            ->get([
+                'pago.id_registro',
+                'pago.fecha_pago',
+                'pago.monto',
+                'pago.cliente_nombre',
+            ]);
+
+        return view('interfaz_pendientes', [
+            'pendientes' => collect(),
+            'cobrosPendientes' => $cobrosPendientes,
+            'vista' => 'cobros',
+        ]);
     }
 
     // Registrar un pendiente
@@ -132,6 +157,7 @@ class PendientesController extends Controller
                 'monto' => number_format($montoCentavos / 100, 2, '.', ''),
                 'fk_tipo_pago' => $tipoPagoId,
                 'fecha_pago' => now()->toDateString(),
+                'cliente_nombre' => $pendiente->cliente()->value('nombre'),
             ]);
 
             $saldoRestanteCentavos = $saldoCentavos - $montoCentavos;

@@ -223,7 +223,7 @@ if (searchForm) {
             const table = document.createElement('table');
             table.className = 'pendientes-tabla';
             const header = document.createElement('tr');
-            ['Fecha del registro', 'Cliente', 'DNI (últimos 4)', 'Monto'].forEach(label => {
+            ['Fecha del registro', 'Cliente', 'DNI (últimos 4)', 'Monto', 'Acciones'].forEach(label => {
                 const cell = document.createElement('th');
                 cell.scope = 'col';
                 cell.textContent = label;
@@ -239,6 +239,44 @@ if (searchForm) {
                 appendCell(row, result.nombre);
                 appendCell(row, result.dni_ultimos_4 || '—');
                 appendCell(row, formatAmount(result.monto), 'pendientes-monto');
+
+                // Usa los datos y las URLs del resultado para crear las acciones de edición y eliminación.
+                const actionsCell = document.createElement('td');
+                actionsCell.dataset.label = 'Acciones';
+                const actions = document.createElement('div');
+                actions.className = 'pendientes-acciones';
+
+                const editButton = document.createElement('button');
+                editButton.type = 'button';
+                editButton.className = 'pendientes-btn-editar btn-editar-pendiente';
+                editButton.dataset.url = result.edit_url;
+                editButton.dataset.nombre = result.nombre;
+                editButton.dataset.monto = result.monto;
+                editButton.textContent = '✏️ Editar';
+
+                const deleteForm = document.createElement('form');
+                deleteForm.action = result.delete_url;
+                deleteForm.method = 'POST';
+
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = '_token';
+                csrfInput.value = document.querySelector('input[name="_token"]').value;
+
+                const methodInput = document.createElement('input');
+                methodInput.type = 'hidden';
+                methodInput.name = '_method';
+                methodInput.value = 'DELETE';
+
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'submit';
+                deleteButton.className = 'pendientes-btn-eliminar';
+                deleteButton.textContent = '🗑️ Eliminar';
+
+                deleteForm.append(csrfInput, methodInput, deleteButton);
+                actions.append(editButton, deleteForm);
+                actionsCell.append(actions);
+                row.append(actionsCell);
                 body.append(row);
             });
 
@@ -260,12 +298,34 @@ const formularioEditar = document.getElementById('formEditarPendiente');
 // Los botones Editar de cada movimiento abren el modal y cargan sus datos.
 document.querySelectorAll('.btn-editar-pendiente').forEach(button => {
     button.addEventListener('click', function () {
-        formularioEditar.action = this.dataset.url;
-        document.getElementById('editar_nombre').value = this.dataset.nombre;
-        document.getElementById('editar_monto').value = this.dataset.monto;
-        modalPendiente.hidden = false;
-        document.getElementById('editar_monto').focus();
+        abrirModalEdicionPendiente(this);
     });
+});
+
+// Toma del botón la URL y los valores del movimiento, los carga en el formulario y abre el modal.
+function abrirModalEdicionPendiente(button) {
+    formularioEditar.action = button.dataset.url;
+    document.getElementById('editar_nombre').value = button.dataset.nombre;
+    document.getElementById('editar_monto').value = button.dataset.monto;
+    modalPendiente.hidden = false;
+    document.getElementById('editar_monto').focus();
+}
+
+// Delega los clics de los resultados dinámicos y abre el modal con los datos del botón seleccionado.
+searchResults?.addEventListener('click', event => {
+    const button = event.target.closest('.btn-editar-pendiente');
+    if (button) {
+        abrirModalEdicionPendiente(button);
+    }
+});
+
+// Confirma los formularios de eliminación generados en los resultados y cancela el envío si se rechaza.
+searchResults?.addEventListener('submit', event => {
+    if (event.target.matches('form')) {
+        if (!confirm('¿Estás seguro de eliminar este pendiente?')) {
+            event.preventDefault();
+        }
+    }
 });
 
 // Oculta el modal de edición del movimiento.

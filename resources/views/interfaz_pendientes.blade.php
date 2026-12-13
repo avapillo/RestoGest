@@ -355,7 +355,7 @@
                     name="nombre"
                     maxlength="150"
                     title="El nombre solo puede contener letras y espacios."
-                    readonly>
+                    required>
             </div>
 
             <div class="grupo-campo">

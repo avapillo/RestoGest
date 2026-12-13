@@ -93,18 +93,63 @@ test('busca por nombre parcial o DNI exacto y ordena por fecha de movimiento', f
         'monto' => 200,
         'fecha_registro' => now(),
     ]);
+    $registroAnteriorId = Pendiente::where('cliente_id', $anterior->id)->value('id');
 
     $this->withoutMiddleware(AdminSession::class)
         ->getJson(route('pendientes.buscar', ['q' => '0012']))
         ->assertOk()
         ->assertJsonCount(1, 'resultados')
-        ->assertJsonPath('resultados.0.dni_ultimos_4', '0012');
+        ->assertJsonPath('resultados.0.dni_ultimos_4', '0012')
+        ->assertJsonPath('resultados.0.edit_url', route('pendientes.update', $registroAnteriorId))
+        ->assertJsonPath('resultados.0.delete_url', route('pendientes.destroy', $registroAnteriorId));
 
     $this->getJson(route('pendientes.buscar', ['q' => 'María']))
         ->assertOk()
         ->assertJsonCount(2, 'resultados')
         ->assertJsonPath('resultados.0.monto', '200.00')
         ->assertJsonPath('resultados.1.monto', '100.00');
+});
+
+// Comprueba que el nombre se propaga al cliente y sus movimientos, mientras el monto solo cambia en el seleccionado.
+test('modifica el nombre del cliente y el monto adeudado', function () {
+    $cliente = Cliente::create([
+        'nombre' => 'Ana Pérez',
+        'dni_ultimos_4' => '0042',
+    ]);
+    $pendiente = Pendiente::create([
+        'nombre' => $cliente->nombre,
+        'cliente_id' => $cliente->id,
+        'monto' => 1000,
+        'fecha_registro' => now(),
+    ]);
+    $otroPendiente = Pendiente::create([
+        'nombre' => $cliente->nombre,
+        'cliente_id' => $cliente->id,
+        'monto' => 500,
+        'fecha_registro' => now()->subDay(),
+    ]);
+
+    $this->withoutMiddleware(AdminSession::class)
+        ->put(route('pendientes.update', $pendiente->id), [
+            'nombre' => 'Ana Gómez',
+            'monto' => '1250.50',
+        ])
+        ->assertRedirect(route('pendientes.index'));
+
+    $this->assertDatabaseHas('clientes', [
+        'id' => $cliente->id,
+        'nombre' => 'Ana Gómez',
+    ]);
+    $this->assertDatabaseHas('pendientes', [
+        'id' => $pendiente->id,
+        'nombre' => 'Ana Gómez',
+        'monto' => '1250.50',
+    ]);
+    $this->assertDatabaseHas('pendientes', [
+        'id' => $otroPendiente->id,
+        'nombre' => 'Ana Gómez',
+        'monto' => '500.00',
+    ]);
 });
 
 test('cobra parcialmente un pendiente y lo mantiene fuera del historial de ventas', function () {

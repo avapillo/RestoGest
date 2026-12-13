@@ -84,7 +84,10 @@ class PendientesController extends Controller
             ->with('status', 'Registro agregado correctamente.');
     }
 
-    // Modificar un pendiente
+    /**
+     * Valida el nuevo nombre y monto, bloquea el movimiento y su cliente durante la transacción,
+     * sincroniza el nombre en el cliente y sus movimientos, y actualiza el monto del movimiento seleccionado.
+     */
     public function update(Request $request, $id)
     {
         if ($request->has('nombre')) {
@@ -100,15 +103,17 @@ class PendientesController extends Controller
             'nombre.regex' => 'El nombre solo puede contener letras y espacios.',
         ]);
 
-        $pendiente = Pendiente::with('cliente')->findOrFail($id);
+        DB::transaction(function () use ($datos, $id): void {
+            $pendiente = Pendiente::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+            $cliente = $pendiente->cliente()->lockForUpdate()->firstOrFail();
 
-        if (isset($datos['nombre']) && $datos['nombre'] !== $pendiente->cliente->nombre) {
-            throw ValidationException::withMessages([
-                'nombre' => 'El nombre identifica al cliente y no se puede cambiar al editar un movimiento.',
-            ]);
-        }
+            if (isset($datos['nombre']) && $datos['nombre'] !== $cliente->nombre) {
+                $cliente->update(['nombre' => $datos['nombre']]);
+                $cliente->pendientes()->update(['nombre' => $datos['nombre']]);
+            }
 
-        $pendiente->update(['monto' => $datos['monto']]);
+            $pendiente->update(['monto' => $datos['monto']]);
+        });
 
         return redirect()->route('pendientes.index')
             ->with('status', 'Registro modificado correctamente.');
@@ -253,6 +258,9 @@ class PendientesController extends Controller
                 'dni_ultimos_4' => $registro->cliente->dni_ultimos_4,
                 'monto' => $registro->monto,
                 'fecha_registro' => $registro->fecha_registro?->format('d/m/Y H:i'),
+                // El ID del movimiento define las rutas que usará la interfaz para editarlo o eliminarlo.
+                'edit_url' => route('pendientes.update', $registro->id),
+                'delete_url' => route('pendientes.destroy', $registro->id),
             ]),
         ]);
     }

@@ -91,7 +91,7 @@
                 data-gmail="{{ $usuario->gmail }}"
                 data-roles='@json($usuario->roles->pluck("id_rol"))'>✏️ Modificar</button>
 
-        <form action="{{ route('usuario.destroy', $usuario->id) }}" method="POST" onsubmit="return confirm('¿Seguro que deseas eliminar este usuario?')" style="display:inline;">
+        <form action="{{ route('usuario.destroy', $usuario->id) }}" method="POST" class="form-confirmar-eliminacion" data-mensaje-confirmacion="¿Seguro que deseas eliminar este usuario?" style="display:inline;">
           @csrf
           @method('DELETE')
           <button type="submit" class="btn-accion btn-eliminar">🗑️ Eliminar</button>
@@ -172,6 +172,8 @@
     </form>
   </div>
 </div>
+
+@include('partials.confirmacion_eliminacion')
 
 <!-- ================== Modal de Modificar usuarios =================== -->
 <div id="modalEditarUsuario" class="modal-overlay hidden">
@@ -273,6 +275,7 @@
   </div>
 </div>
 
+  <script src="{{ asset('js/confirmacion-eliminacion.js') }}"></script>
   <script src="{{ asset('js/usuarios.js') }}"></script>
 </body>
 </html>

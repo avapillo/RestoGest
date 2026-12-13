@@ -629,6 +629,8 @@ $totalConsumoMesa += $subtotalItem;
     </div>
   </div>
 
+  @include('partials.confirmacion_eliminacion')
+  <script src="{{ asset('js/confirmacion-eliminacion.js') }}"></script>
   <script src="{{ asset('js/pedidos.js') }}"></script>
 </body>
 </html>

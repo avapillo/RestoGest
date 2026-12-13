@@ -14,6 +14,9 @@ let acumuladoCobrosPendientes = 0;
 let mensajeCaja = 'Cargando estado de caja...';
 let gastosPendientesCierre = [];
 let montoInicialSeleccionado = 0;
+let temporizadorMensajeCaja;
+let resolverConfirmacionCierreCaja = null;
+let focoPrevioConfirmacionCierreCaja = null;
 
 
 // ============================================================
@@ -49,6 +52,25 @@ function obtenerElementosCaja() {
         estado: document.getElementById('estado-api')
     };
 
+}
+
+// Muestra los avisos de caja con el estilo común de éxito/error y los oculta después de unos segundos.
+function mostrarMensajeCaja(mensaje, tipo = 'error') {
+    const elemento = document.getElementById('mensaje-interfaz-caja');
+
+    if (!elemento) {
+        console.error('No se encontró el contenedor de mensajes de caja.');
+        return;
+    }
+
+    window.clearTimeout(temporizadorMensajeCaja);
+    elemento.textContent = mensaje;
+    elemento.className = `mensaje-caja-ui ${tipo === 'exito' ? 'mensaje-exito' : 'mensaje-error'}`;
+    elemento.setAttribute('role', tipo === 'exito' ? 'status' : 'alert');
+    elemento.hidden = false;
+    temporizadorMensajeCaja = window.setTimeout(() => {
+        elemento.hidden = true;
+    }, 6000);
 }
 
 
@@ -167,12 +189,13 @@ function inicializarMontoInicial() {
 function inicializarControlesCaja() {
 
     const { btnAbrir, btnCerrar } = obtenerElementosCaja();
-    const modalMensajeCierre = document.getElementById('modal-mensaje-cierre');
-    const btnCerrarMensaje = document.getElementById('btn-cerrar-mensaje-cierre');
+    const modalConfirmacion = document.getElementById('modal-confirmar-cierre');
+    const btnCancelarCierre = document.getElementById('btn-cancelar-cierre');
+    const btnConfirmarCierre = document.getElementById('btn-confirmar-cierre');
 
-    if (!btnAbrir || !btnCerrar) {
+    if (!btnAbrir || !btnCerrar || !modalConfirmacion || !btnCancelarCierre || !btnConfirmarCierre) {
 
-        console.error('No se encontraron los controles de caja.');
+        console.error('No se encontraron los controles o la confirmación de cierre de caja.');
 
         return;
 
@@ -186,16 +209,57 @@ function inicializarControlesCaja() {
     // #btn-cerrar-caja ejecuta el cierre de caja.
     btnCerrar.addEventListener('click', cerrarCaja);
 
-    btnCerrarMensaje?.addEventListener('click', () => {
-        modalMensajeCierre.hidden = true;
-    });
+    btnCancelarCierre.addEventListener('click', () => completarConfirmacionCierreCaja(false));
+    btnConfirmarCierre.addEventListener('click', () => completarConfirmacionCierreCaja(true));
 
-    modalMensajeCierre?.addEventListener('click', evento => {
-        if (evento.target === modalMensajeCierre) {
-            modalMensajeCierre.hidden = true;
+    modalConfirmacion.addEventListener('click', evento => {
+        if (evento.target === modalConfirmacion) {
+            completarConfirmacionCierreCaja(false);
         }
     });
 
+    document.addEventListener('keydown', evento => {
+        if (evento.key === 'Escape' && !modalConfirmacion.hidden) {
+            completarConfirmacionCierreCaja(false);
+        }
+    });
+
+}
+
+// Abre el diálogo con el monto a cerrar y espera la decisión antes de continuar.
+function solicitarConfirmacionCierreCaja(mensaje) {
+    const modal = document.getElementById('modal-confirmar-cierre');
+    const texto = document.getElementById('texto-confirmar-cierre');
+    const btnCancelar = document.getElementById('btn-cancelar-cierre');
+
+    if (!modal || !texto || !btnCancelar || resolverConfirmacionCierreCaja) {
+        console.error('No se pudo abrir la confirmación de cierre de caja.');
+        mostrarMensajeCaja('No se pudo mostrar la confirmación para cerrar la caja.');
+        return Promise.resolve(false);
+    }
+
+    texto.textContent = mensaje;
+    focoPrevioConfirmacionCierreCaja = document.activeElement;
+    modal.hidden = false;
+    btnCancelar.focus();
+
+    return new Promise(resolve => {
+        resolverConfirmacionCierreCaja = resolve;
+    });
+}
+
+// Cierra el diálogo, devuelve el foco y entrega al flujo de cierre la decisión del usuario.
+function completarConfirmacionCierreCaja(confirmado) {
+    if (!resolverConfirmacionCierreCaja) {
+        return;
+    }
+
+    const resolver = resolverConfirmacionCierreCaja;
+    resolverConfirmacionCierreCaja = null;
+    document.getElementById('modal-confirmar-cierre').hidden = true;
+    focoPrevioConfirmacionCierreCaja?.focus();
+    focoPrevioConfirmacionCierreCaja = null;
+    resolver(confirmado);
 }
 
 
@@ -212,7 +276,7 @@ function abrirCaja() {
 
     const montoInicial = Number(document.getElementById('monto-inicial')?.value);
     if (!Number.isFinite(montoInicial) || montoInicial < 0) {
-        alert('Ingrese un monto inicial válido.');
+        mostrarMensajeCaja('Ingrese un monto inicial válido.');
         return;
     }
 
@@ -256,7 +320,7 @@ function abrirCaja() {
 
         actualizarInterfazCaja();
 
-        alert('Caja abierta correctamente.');
+        mostrarMensajeCaja(datos.mensaje || 'Caja abierta correctamente.', 'exito');
 
     })
 
@@ -264,7 +328,7 @@ function abrirCaja() {
 
         console.error(error);
 
-        alert('No se pudo abrir la caja.');
+        mostrarMensajeCaja(error.message || 'No se pudo abrir la caja.');
 
     });
 
@@ -275,17 +339,15 @@ function abrirCaja() {
 // CERRAR CAJA
 // ============================================================
 
-// Solicita confirmación, envía los gastos y cierra la caja en el servidor.
-function cerrarCaja() {
+// Solicita confirmación visual y, si se acepta, envía los gastos y cierra la caja en el servidor.
+async function cerrarCaja() {
     const monto = (acumuladoPagos + acumuladoCobrosPendientes).toFixed(2);
 
-
-    const confirmar = confirm(
+    const confirmado = await solicitarConfirmacionCierreCaja(
         `¿Desea cerrar la caja con un total de $${formatearMonto(monto)}?`
     );
 
-
-    if (!confirmar) {
+    if (!confirmado) {
         return;
     }
 
@@ -351,7 +413,7 @@ function cerrarCaja() {
 
         solicitarDatosServidor();
 
-        alert('Caja cerrada correctamente.');
+        mostrarMensajeCaja(datos.mensaje || 'Caja cerrada exitosamente.', 'exito');
 
     })
 
@@ -359,16 +421,7 @@ function cerrarCaja() {
 
         console.error(error);
 
-        const modal = document.getElementById('modal-mensaje-cierre');
-        const texto = document.getElementById('texto-mensaje-cierre');
-
-        if (modal && texto) {
-            texto.textContent = error.message;
-            modal.hidden = false;
-            document.getElementById('btn-cerrar-mensaje-cierre')?.focus();
-        } else {
-            alert(error.message);
-        }
+        mostrarMensajeCaja(error.message || 'No se pudo cerrar la caja.');
 
     });
 
@@ -384,7 +437,7 @@ window.registrarNuevoPago = function(monto) {
 
     if (!cajaAbierta) {
 
-        alert('Debe abrir la caja primero para poder registrar un pago.');
+        mostrarMensajeCaja('Debe abrir la caja primero para poder registrar un pago.');
 
         return;
 
@@ -440,6 +493,7 @@ window.registrarNuevoPago = function(monto) {
     .catch(error => {
 
         console.error('Error al registrar pago:', error);
+        mostrarMensajeCaja(error.message || 'No se pudo registrar el pago.');
 
     });
 

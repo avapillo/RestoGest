@@ -30,6 +30,7 @@ textarea {
 .contenido-principal,
 .barra-superior,
 .encabezado-seccion,
+.contenido-confirmacion-eliminacion,
 .panel-filtros,
 .panel-resultados,
 .pendientes-panel,
@@ -494,4 +495,85 @@ dialog,
     min-width: 0;
     overflow-wrap: anywhere;
   }
+}
+/* Confirmación común para las eliminaciones del sistema. */
+.modal-confirmacion-eliminacion[hidden] {
+  display: none !important;
+}
+
+.modal-confirmacion-eliminacion {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.6);
+}
+
+.contenido-confirmacion-eliminacion {
+  width: min(440px, 100%);
+  box-sizing: border-box;
+  padding: 26px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.24);
+}
+
+.etiqueta-confirmacion-eliminacion {
+  margin: 0 0 5px;
+  color: #b45309;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.contenido-confirmacion-eliminacion h2 {
+  margin: 0 0 12px;
+  color: #1e293b;
+  font-size: 1.25rem;
+}
+
+.contenido-confirmacion-eliminacion > p:last-of-type {
+  margin: 0;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.acciones-confirmacion-eliminacion {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.btn-cancelar-confirmacion,
+.btn-aceptar-confirmacion {
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.btn-cancelar-confirmacion {
+  border-color: #e2e8f0;
+  color: #334155;
+  background: #ffffff;
+}
+
+.btn-cancelar-confirmacion:hover {
+  background: #f1f5f9;
+}
+
+.btn-aceptar-confirmacion {
+  color: #ffffff;
+  background: #dc2626;
+}
+
+.btn-aceptar-confirmacion:hover {
+  background: #b91c1c;
 }

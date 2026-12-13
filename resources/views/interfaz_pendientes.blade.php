@@ -283,7 +283,8 @@
                                             <form
                                                 action="{{ route('pendientes.destroy', $pendiente->id) }}"
                                                 method="POST"
-                                                onsubmit="return confirm('¿Estás seguro de eliminar este pendiente?')">
+                                                class="form-confirmar-eliminacion"
+                                                data-mensaje-confirmacion="¿Estás seguro de eliminar este pendiente?">
 
                                                 @csrf
                                                 @method('DELETE')
@@ -377,6 +378,8 @@
     </div>
 </div>
 
+@include('partials.confirmacion_eliminacion')
+
 <div id="modalCobrarPendiente" class="pendientes-modal" hidden>
     <div class="pendientes-modal-contenido" role="dialog" aria-modal="true" aria-labelledby="tituloCobrarPendiente">
         <h2 id="tituloCobrarPendiente">Cobrar pendiente</h2>
@@ -412,6 +415,7 @@
     </div>
 </div>
 
+ <script src="{{ asset('js/confirmacion-eliminacion.js') }}"></script>
  <script src="{{ asset('js/pendientes.js') }}"></script>
 
 </body>

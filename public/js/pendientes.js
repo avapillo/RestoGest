@@ -257,6 +257,8 @@ if (searchForm) {
                 const deleteForm = document.createElement('form');
                 deleteForm.action = result.delete_url;
                 deleteForm.method = 'POST';
+                deleteForm.className = 'form-confirmar-eliminacion';
+                deleteForm.dataset.mensajeConfirmacion = '¿Estás seguro de eliminar este pendiente?';
 
                 const csrfInput = document.createElement('input');
                 csrfInput.type = 'hidden';
@@ -316,15 +318,6 @@ searchResults?.addEventListener('click', event => {
     const button = event.target.closest('.btn-editar-pendiente');
     if (button) {
         abrirModalEdicionPendiente(button);
-    }
-});
-
-// Confirma los formularios de eliminación generados en los resultados y cancela el envío si se rechaza.
-searchResults?.addEventListener('submit', event => {
-    if (event.target.matches('form')) {
-        if (!confirm('¿Estás seguro de eliminar este pendiente?')) {
-            event.preventDefault();
-        }
     }
 });
 

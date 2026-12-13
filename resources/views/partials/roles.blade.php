@@ -8,7 +8,7 @@
               data-nombre="{{ $rol->rol_nombre }}">
         Modificar
       </button>
-      <form action="{{ route('rol.destroy', $rol->id_rol) }}" method="POST" onsubmit="return confirm('¿Seguro que deseas eliminar este rol?')">
+      <form action="{{ route('rol.destroy', $rol->id_rol) }}" method="POST" class="form-confirmar-eliminacion" data-mensaje-confirmacion="¿Seguro que deseas eliminar este rol?">
         @csrf
         @method('DELETE')
         <button type="submit" class="btn-accion btn-eliminar">Eliminar</button>

@@ -232,11 +232,21 @@
     </section>
   </div>
 
-  <div id="modal-mensaje-cierre" class="modal-mensaje-cierre" hidden>
-    <section class="contenido-modal-mensaje-cierre" role="alertdialog" aria-modal="true" aria-labelledby="titulo-mensaje-cierre">
-      <h2 id="titulo-mensaje-cierre">No se puede cerrar caja</h2>
-      <p id="texto-mensaje-cierre"></p>
-      <button id="btn-cerrar-mensaje-cierre" type="button">Entendido</button>
+  <div id="mensaje-interfaz-caja" class="mensaje-caja-ui" role="status" aria-live="polite" hidden></div>
+
+  <div id="modal-confirmar-cierre" class="modal-confirmacion-caja" hidden>
+    <section class="contenido-confirmacion-caja" role="alertdialog" aria-modal="true" aria-labelledby="titulo-confirmar-cierre" aria-describedby="texto-confirmar-cierre">
+      <header class="encabezado-modal-gastos">
+        <div>
+          <p>Confirmación</p>
+          <h2 id="titulo-confirmar-cierre">¿Cerrar la caja?</h2>
+        </div>
+      </header>
+      <p id="texto-confirmar-cierre"></p>
+      <div class="acciones-confirmacion-caja">
+        <button id="btn-cancelar-cierre" class="btn-cancelar-gastos" type="button">Cancelar</button>
+        <button id="btn-confirmar-cierre" class="btn-confirmar-cierre" type="button">Cerrar caja</button>
+      </div>
     </section>
   </div>
 

@@ -120,7 +120,7 @@
                       data-precio="{{ $producto->precio }}"
                       data-fk_id_categoria="{{ $producto->fk_id_categoria }}">✏️ Modificar</button>
 
-              <form action="{{ route('producto.destroy', $producto->id) }}" method="POST" onsubmit="return confirm('¿Seguro que deseas eliminar este producto?')" style="display:inline;">
+              <form action="{{ route('producto.destroy', $producto->id) }}" method="POST" class="form-confirmar-eliminacion" data-mensaje-confirmacion="¿Seguro que deseas eliminar este producto?" style="display:inline;">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn-accion btn-eliminar">🗑️ Eliminar</button>
@@ -282,6 +282,8 @@
     </div>
   </div>
 
+  @include('partials.confirmacion_eliminacion')
+  <script src="{{ asset('js/confirmacion-eliminacion.js') }}"></script>
   <script src="{{ asset('js/producto.js') }}"></script>
 </body>
 </html>

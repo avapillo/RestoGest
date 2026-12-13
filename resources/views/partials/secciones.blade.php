@@ -8,7 +8,7 @@
               data-nombre="{{ $seccion->seccion }}">
         Modificar
       </button>
-      <form action="{{ route('seccion.destroy', $seccion->id_seccion) }}" method="POST" onsubmit="return confirm('¿Seguro que deseas eliminar esta sección?')">
+      <form action="{{ route('seccion.destroy', $seccion->id_seccion) }}" method="POST" class="form-confirmar-eliminacion" data-mensaje-confirmacion="¿Seguro que deseas eliminar esta sección?">
         @csrf
         @method('DELETE')
         <button type="submit" class="btn-accion btn-eliminar">Eliminar</button>

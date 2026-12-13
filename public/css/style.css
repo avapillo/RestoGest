@@ -541,7 +541,8 @@ tr:hover {
 }
 
 .modal-gastos,
-.modal-monto-inicial {
+.modal-monto-inicial,
+.modal-confirmacion-caja {
   position: fixed;
   z-index: 20;
   inset: 0;
@@ -553,12 +554,14 @@ tr:hover {
 }
 
 .modal-gastos[hidden],
-.modal-monto-inicial[hidden] {
+.modal-monto-inicial[hidden],
+.modal-confirmacion-caja[hidden] {
   display: none;
 }
 
 .contenido-modal-gastos,
-.contenido-modal-monto-inicial {
+.contenido-modal-monto-inicial,
+.contenido-confirmacion-caja {
   width: min(760px, 100%);
   max-height: min(88vh, 900px);
   overflow-y: auto;
@@ -572,6 +575,43 @@ tr:hover {
 
 .contenido-modal-monto-inicial {
   width: min(440px, 100%);
+}
+
+.contenido-confirmacion-caja {
+  width: min(440px, 100%);
+}
+
+.modal-confirmacion-caja {
+  z-index: 1200;
+}
+
+.contenido-confirmacion-caja > p {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.acciones-confirmacion-caja {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.btn-confirmar-cierre {
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #ffffff;
+  background: #dc2626;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.btn-confirmar-cierre:hover {
+  background: #b91c1c;
 }
 
 .campo-monto-inicial {
@@ -606,50 +646,38 @@ tr:hover {
   margin-top: 20px;
 }
 
-.modal-mensaje-cierre {
-  position: fixed;
-  z-index: 30;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(15, 23, 42, 0.58);
-}
-
-.modal-mensaje-cierre[hidden] {
+.mensaje-caja-ui[hidden] {
   display: none;
 }
 
-.contenido-modal-mensaje-cierre {
-  width: min(440px, 100%);
+.mensaje-caja-ui {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  z-index: 1100;
+  width: max-content;
+  max-width: calc(100vw - 32px);
   box-sizing: border-box;
-  padding: 24px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  background: var(--bg-card);
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.24);
   text-align: center;
+  transform: translateX(-50%);
 }
 
-.contenido-modal-mensaje-cierre h2 {
-  margin: 0 0 12px;
-  color: var(--text-primary);
+.mensaje-caja-ui.mensaje-exito {
+  padding: 12px;
+  border: 1px solid #a7f3d0;
+  border-radius: var(--radius-btn);
+  background-color: var(--bg-success-badge);
+  color: var(--text-success-badge);
+  font-size: 0.95rem;
 }
 
-.contenido-modal-mensaje-cierre p {
-  margin: 0 0 20px;
-  color: var(--text-muted);
-}
-
-.contenido-modal-mensaje-cierre button {
-  min-height: 40px;
-  padding: 8px 18px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--accent-orange-hover);
-  color: #ffffff;
-  font-weight: 700;
-  cursor: pointer;
+.mensaje-caja-ui.mensaje-error {
+  padding: 12px;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-btn);
+  background-color: #fef2f2;
+  color: #991b1b;
+  font-size: 0.95rem;
 }
 
 .encabezado-modal-gastos,

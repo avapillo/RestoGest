@@ -66,7 +66,7 @@ La lista siguiente se limita a métodos y APIs que aparecen en los archivos de `
 | `window.location.href` | Cambia la URL y navega a otra página. Los filtros de productos y mesas lo usan para enviar la selección al backend como parámetro GET. |
 | `window.setTimeout(funcion, tiempo)` | Ejecuta una función después del tiempo indicado. Se usa después de restablecer filtros para esperar que el navegador actualice el formulario antes de volver a consultar. |
 | `new Event(tipo)` y `dispatchEvent(evento)` | Crean y envían un evento desde JavaScript; se usan para actualizar controles relacionados como si el usuario los hubiera cambiado. |
-| `alert(mensaje)` y `confirm(mensaje)` | Muestran un aviso o piden confirmación. Se usan para informar el resultado de operaciones y confirmar el cierre de caja. |
+| `mostrarMensajeCaja(mensaje, tipo)` y los diálogos de confirmación propios | Muestran avisos con el estilo del sistema o solicitan confirmación antes de cerrar la caja y eliminar registros. |
 
 #### Listas, texto y datos
 

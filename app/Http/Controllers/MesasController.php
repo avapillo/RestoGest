@@ -390,7 +390,7 @@ if (!empty($datos['fk_id_mesa'])) {
         $productos = Producto::whereIn(
             'id',
             collect($datos['items'])->pluck('fk_id_producto')->unique()
-        )->get()->keyBy('id');
+        )->with('categoria')->get()->keyBy('id');
 
         foreach ($datos['items'] as $indice => $item) {
             $producto = $productos->get($item['fk_id_producto']);
@@ -401,13 +401,12 @@ if (!empty($datos['fk_id_mesa'])) {
                 ]);
             }
         }
-        // Si todos los productos son bebidas (categoría 4),
-// el pedido comienza en LISTO y no necesita pasar por cocina.
-$soloBebidas = collect($datos['items'])->every(function ($item) use ($productos) {
-    $producto = $productos->get($item['fk_id_producto']);
+        $soloBebidas = collect($datos['items'])->every(function ($item) use ($productos) {
+            $producto = $productos->get($item['fk_id_producto']);
+            $nombreCategoria = mb_strtolower(trim($producto->categoria?->categoria ?? ''));
 
-    return (int) $producto->fk_id_categoria === 4;
-});
+            return mb_strpos($nombreCategoria, 'bebida') !== false;
+        });
 
         $creatorId = session('usuario_id');
         $creator = $creatorId
@@ -619,7 +618,7 @@ public function pedidosPendientesApi($idMesa)
             'monto_total' => $pedido->monto_total,
             'fk_id_estado' => $pedido->fk_id_estado,
             'estado' => $pedido->estado
-                ? $pedido->estado->nombre
+                ? $pedido->estado->estado
                 : 'Recibido',
 
             'detalles' => $pedido->detalles->map(function ($detalle) {

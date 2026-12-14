@@ -848,6 +848,11 @@ test('no se puede registrar un pedido cuando la caja está cerrada', function ()
 });
 
 test('se puede registrar un pedido cuando la caja está abierta', function () {
+    DB::table('estados')->insert([
+        ['id' => 1, 'estado' => 'Recibido'],
+        ['id' => 2, 'estado' => 'Preparando'],
+        ['id' => 3, 'estado' => 'Listo'],
+    ]);
     $seccionId = DB::table('seccion')->insertGetId(['seccion' => 'Salón']);
     $mesaId = DB::table('mesas')->insertGetId([
         'fk_id_seccion' => $seccionId,
@@ -874,10 +879,15 @@ test('se puede registrar un pedido cuando la caja está abierta', function () {
 
     $this->assertDatabaseHas('pedidos', [
         'fk_id_mesa' => $mesaId,
+        'fk_id_estado' => 3,
         'nombre_creador' => 'Admin de prueba',
         'rol_creador' => 'Administrador',
     ]);
     $this->assertDatabaseCount('detalle_pedido', 1);
+
+    $this->getJson("/api/mesas/{$mesaId}/pedidos-pendientes")
+        ->assertOk()
+        ->assertJsonPath('data.0.estado', 'Listo');
 });
 
 test('la búsqueda de ventas filtra por parámetros y pagina los resultados', function () {

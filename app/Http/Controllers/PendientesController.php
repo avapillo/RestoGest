@@ -259,6 +259,7 @@ class PendientesController extends Controller
                 'monto' => $registro->monto,
                 'fecha_registro' => $registro->fecha_registro?->format('d/m/Y H:i'),
                 // El ID del movimiento define las rutas que usará la interfaz para editarlo o eliminarlo.
+                'cobrar_url' => route('pendientes.cobrar', $registro->id),
                 'edit_url' => route('pendientes.update', $registro->id),
                 'delete_url' => route('pendientes.destroy', $registro->id),
             ]),

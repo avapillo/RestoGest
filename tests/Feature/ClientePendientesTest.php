@@ -94,12 +94,14 @@ test('busca por nombre parcial o DNI exacto y ordena por fecha de movimiento', f
         'fecha_registro' => now(),
     ]);
     $registroAnteriorId = Pendiente::where('cliente_id', $anterior->id)->value('id');
+    $registroRecienteId = Pendiente::where('cliente_id', $reciente->id)->value('id');
 
     $this->withoutMiddleware(AdminSession::class)
         ->getJson(route('pendientes.buscar', ['q' => '0012']))
         ->assertOk()
         ->assertJsonCount(1, 'resultados')
         ->assertJsonPath('resultados.0.dni_ultimos_4', '0012')
+        ->assertJsonPath('resultados.0.cobrar_url', route('pendientes.cobrar', $registroAnteriorId))
         ->assertJsonPath('resultados.0.edit_url', route('pendientes.update', $registroAnteriorId))
         ->assertJsonPath('resultados.0.delete_url', route('pendientes.destroy', $registroAnteriorId));
 
@@ -107,6 +109,10 @@ test('busca por nombre parcial o DNI exacto y ordena por fecha de movimiento', f
         ->assertOk()
         ->assertJsonCount(2, 'resultados')
         ->assertJsonPath('resultados.0.monto', '200.00')
+        ->assertJsonPath(
+            'resultados.0.cobrar_url',
+            route('pendientes.cobrar', $registroRecienteId)
+        )
         ->assertJsonPath('resultados.1.monto', '100.00');
 });
 

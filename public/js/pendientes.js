@@ -246,6 +246,14 @@ if (searchForm) {
                 const actions = document.createElement('div');
                 actions.className = 'pendientes-acciones';
 
+                const chargeButton = document.createElement('button');
+                chargeButton.type = 'button';
+                chargeButton.className = 'pendientes-btn-cobrar btn-cobrar-pendiente';
+                chargeButton.dataset.url = result.cobrar_url;
+                chargeButton.dataset.nombre = result.nombre;
+                chargeButton.dataset.monto = result.monto;
+                chargeButton.textContent = '💰 Cobrar';
+
                 const editButton = document.createElement('button');
                 editButton.type = 'button';
                 editButton.className = 'pendientes-btn-editar btn-editar-pendiente';
@@ -276,7 +284,7 @@ if (searchForm) {
                 deleteButton.textContent = '🗑️ Eliminar';
 
                 deleteForm.append(csrfInput, methodInput, deleteButton);
-                actions.append(editButton, deleteForm);
+                actions.append(chargeButton, editButton, deleteForm);
                 actionsCell.append(actions);
                 row.append(actionsCell);
                 body.append(row);
@@ -344,17 +352,26 @@ const modalCobrarPendiente = document.getElementById('modalCobrarPendiente');
 const formularioCobrarPendiente = document.getElementById('formCobrarPendiente');
 const montoCobroPendiente = document.getElementById('montoCobroPendiente');
 
-// Los botones Cobrar de cada movimiento abren el modal con saldo y cliente.
+// Abre el modal para un movimiento, incluso si el botón fue creado por una búsqueda.
+function abrirModalCobroPendiente(button) {
+    formularioCobrarPendiente.action = button.dataset.url;
+    montoCobroPendiente.max = button.dataset.monto;
+    montoCobroPendiente.value = button.dataset.monto;
+    document.getElementById('clienteCobroPendiente').textContent =
+        `Cliente: ${button.dataset.nombre} · Saldo: ${formatAmount(button.dataset.monto)}`;
+    modalCobrarPendiente.hidden = false;
+    montoCobroPendiente.focus();
+}
+
 document.querySelectorAll('.btn-cobrar-pendiente').forEach(button => {
-    button.addEventListener('click', function () {
-        formularioCobrarPendiente.action = this.dataset.url;
-        montoCobroPendiente.max = this.dataset.monto;
-        montoCobroPendiente.value = this.dataset.monto;
-        document.getElementById('clienteCobroPendiente').textContent =
-            `Cliente: ${this.dataset.nombre} · Saldo: ${formatAmount(this.dataset.monto)}`;
-        modalCobrarPendiente.hidden = false;
-        montoCobroPendiente.focus();
-    });
+    button.addEventListener('click', () => abrirModalCobroPendiente(button));
+});
+
+searchResults?.addEventListener('click', event => {
+    const button = event.target.closest('.btn-cobrar-pendiente');
+    if (button) {
+        abrirModalCobroPendiente(button);
+    }
 });
 
 // Oculta el modal para registrar el pago total o parcial de una cuenta.

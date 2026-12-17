@@ -140,10 +140,15 @@ class LoginController extends Controller
             }
         }
 
+        // Verifica si el usuario tiene alguno de los roles permitidos
+
+        /*
+        Anterior mente no deja ingresar a la app Cocina teniedo el rol, solucion agrega "cocinero" para solucionarlo
+        */
         $tienePermiso = $roles->contains(
             fn($rol) => in_array(
                 $rol,
-                ['admin', 'administrador', 'mozo'],
+                ['admin', 'administrador', 'mozo', 'cocinero'],
                 true
             )
         );

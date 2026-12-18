@@ -87,6 +87,7 @@ class LoginController extends Controller
         $datos = $request->validate([
             'gmail' => 'required|email',
             'contrasenia' => 'required|string',
+            'aplicacion' => 'sometimes|nullable|string|in:cocina,mozo',
         ]);
 
         $gmail = strtolower(trim($datos['gmail']));
@@ -140,17 +141,17 @@ class LoginController extends Controller
             }
         }
 
-        // Verifica si el usuario tiene alguno de los roles permitidos
+        // Identifica desde qué aplicación se intenta ingresar.
+        $aplicacion = $datos['aplicacion'] ?? 'mozo';
 
-        /*
-        Anterior mente no deja ingresar a la app Cocina teniedo el rol, solucion agrega "cocinero" para solucionarlo
-        */
+        // Define los roles autorizados para cada aplicación.
+        $rolesPermitidos = $aplicacion === 'cocina'
+            ? ['admin', 'administrador', 'cocinero']
+            : ['admin', 'administrador', 'mozo'];
+
+        // Comprueba si el usuario tiene permiso para ingresar.
         $tienePermiso = $roles->contains(
-            fn($rol) => in_array(
-                $rol,
-                ['admin', 'administrador', 'mozo', 'cocinero'],
-                true
-            )
+            fn($rol) => in_array($rol, $rolesPermitidos, true)
         );
 
         if (!$tienePermiso) {

@@ -613,6 +613,65 @@ test('solo administradores pueden iniciar sesión y acceder a las rutas del sist
     ]);
 });
 
+test('el login de la app exige la aplicación y autoriza el rol correspondiente', function () {
+    DB::table('rol_usuario')->insert([
+        ['id_rol' => 2, 'rol_nombre' => 'Cocinero'],
+        ['id_rol' => 3, 'rol_nombre' => 'Mozo'],
+    ]);
+
+    DB::table('usuarios')->insert([
+        'nombre' => 'Cocinero',
+        'gmail' => 'cocinero@gmail.com',
+        'contrasenia' => Hash::make('clave-segura'),
+        'id_rol_usuario' => 2,
+    ]);
+    DB::table('usuarios')->insert([
+        'nombre' => 'Mozo',
+        'gmail' => 'mozo@gmail.com',
+        'contrasenia' => Hash::make('clave-segura'),
+        'id_rol_usuario' => 3,
+    ]);
+
+    $this->postJson('/api/login-app', [
+        'gmail' => 'cocinero@gmail.com',
+        'contrasenia' => 'clave-segura',
+    ])->assertUnprocessable();
+
+    $this->postJson('/api/login-app', [
+        'gmail' => 'mozo@gmail.com',
+        'contrasenia' => 'clave-segura',
+        'aplicacion' => 'cocina',
+    ])->assertForbidden();
+
+    $this->postJson('/api/login-app', [
+        'gmail' => 'cocinero@gmail.com',
+        'contrasenia' => 'clave-segura',
+        'aplicacion' => 'cocina',
+    ])->assertOk()
+        ->assertJsonPath('exito', true);
+
+    $this->postJson('/api/login-app', [
+        'gmail' => 'mozo@gmail.com',
+        'contrasenia' => 'clave-segura',
+        'aplicacion' => 'mozo',
+    ])->assertOk()
+        ->assertJsonPath('exito', true);
+
+    $this->postJson('/api/login-app', [
+        'gmail' => 'admin-pruebas@gmail.com',
+        'contrasenia' => 'clave-segura',
+        'aplicacion' => 'cocina',
+    ])->assertOk()
+        ->assertJsonPath('exito', true);
+
+    $this->postJson('/api/login-app', [
+        'gmail' => 'admin-pruebas@gmail.com',
+        'contrasenia' => 'clave-segura',
+        'aplicacion' => 'mozo',
+    ])->assertOk()
+        ->assertJsonPath('exito', true);
+});
+
 test('el acceso Admin registra ingreso, apertura y cierre de caja', function () {
     $adminId = session('usuario_id');
 

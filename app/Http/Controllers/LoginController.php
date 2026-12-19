@@ -84,10 +84,12 @@ class LoginController extends Controller
     // Inicio de sesión para la aplicación Flutter
     public function loginApp(Request $request)
     {
+        // Cada app debe indicar si solicita acceso a cocina o mozo; el servidor
+        // valida que el usuario tenga el rol correspondiente (admins pueden usar ambas).
         $datos = $request->validate([
             'gmail' => 'required|email',
             'contrasenia' => 'required|string',
-            'aplicacion' => 'sometimes|nullable|string|in:cocina,mozo',
+            'aplicacion' => 'required|string|in:cocina,mozo',
         ]);
 
         $gmail = strtolower(trim($datos['gmail']));
@@ -142,7 +144,7 @@ class LoginController extends Controller
         }
 
         // Identifica desde qué aplicación se intenta ingresar.
-        $aplicacion = $datos['aplicacion'] ?? 'mozo';
+        $aplicacion = $datos['aplicacion'];
 
         // Define los roles autorizados para cada aplicación.
         $rolesPermitidos = $aplicacion === 'cocina'

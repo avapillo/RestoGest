@@ -225,6 +225,53 @@ test('se puede registrar un usuario con Gmail único y contraseña segura', func
     $this->assertTrue(Hash::check('clave-segura', DB::table('usuarios')->value('contrasenia')));
 });
 
+test('registrar un Gmail eliminado restaura y actualiza el mismo usuario', function () {
+    DB::table('rol_usuario')->insert([
+        'id_rol' => 2,
+        'rol_nombre' => 'Cajero',
+    ]);
+
+    $usuarioId = DB::table('usuarios')->insertGetId([
+        'nombre' => 'Nombre anterior',
+        'gmail' => 'restaurar@gmail.com',
+        'contrasenia' => Hash::make('clave-anterior'),
+        'deleted_at' => now(),
+    ]);
+    DB::table('usuario_roles')->insert([
+        'fk_id_usuario' => $usuarioId,
+        'fk_id_rol' => 1,
+    ]);
+
+    $this->post('/Usuarios/guardar', [
+        'nombre' => 'Nombre actualizado',
+        'gmail' => 'restaurar@gmail.com',
+        'contrasenia' => 'clave-nueva',
+        'contrasenia_confirmation' => 'clave-nueva',
+        'roles' => [2],
+    ])
+        ->assertRedirect(route('usuario.index'))
+        ->assertSessionHas('status', '¡Usuario restaurado y actualizado con éxito!');
+
+    $this->assertSame(1, DB::table('usuarios')->where('gmail', 'restaurar@gmail.com')->count());
+    $this->assertDatabaseHas('usuarios', [
+        'id' => $usuarioId,
+        'nombre' => 'Nombre actualizado',
+        'deleted_at' => null,
+    ]);
+    $this->assertTrue(Hash::check(
+        'clave-nueva',
+        DB::table('usuarios')->where('id', $usuarioId)->value('contrasenia')
+    ));
+    $this->assertDatabaseHas('usuario_roles', [
+        'fk_id_usuario' => $usuarioId,
+        'fk_id_rol' => 2,
+    ]);
+    $this->assertDatabaseMissing('usuario_roles', [
+        'fk_id_usuario' => $usuarioId,
+        'fk_id_rol' => 1,
+    ]);
+});
+
 test('no se puede eliminar el único administrador registrado', function () {
     $adminId = DB::table('usuarios')
         ->where('gmail', 'admin-pruebas@gmail.com')
@@ -334,6 +381,32 @@ test('se puede registrar un producto desde la interfaz', function () {
         'nombre' => 'Milanesa',
         'precio' => 18000,
         'fk_id_categoria' => $categoriaId,
+    ]);
+});
+
+test('los nombres de productos aceptan números al registrar y modificar', function () {
+    $categoriaId = DB::table('categoria')->insertGetId([
+        'categoria' => 'Platos',
+    ]);
+
+    $this->post('/Producto/guardar', [
+        'nombre' => 'Combo 2',
+        'precio' => 18000,
+        'fk_id_categoria' => $categoriaId,
+    ])->assertRedirect(route('producto.index'));
+
+    $productoId = DB::table('productos')->where('nombre', 'Combo 2')->value('id');
+
+    $this->post('/Producto/modificar', [
+        'id' => $productoId,
+        'nombre' => 'Combo 3',
+        'precio' => 20000,
+        'fk_id_categoria' => $categoriaId,
+    ])->assertRedirect(route('producto.index'));
+
+    $this->assertDatabaseHas('productos', [
+        'id' => $productoId,
+        'nombre' => 'Combo 3',
     ]);
 });
 

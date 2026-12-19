@@ -148,7 +148,7 @@
 
         <div class="grupo-campo">
           <label for="nombre">Nombre del Producto:</label>
-          <input type="text" id="nombre" name="nombre" pattern="\p{L}[\p{L}\p{M}]*(?: \p{L}[\p{L}\p{M}]*)*" title="El nombre solo puede contener letras y espacios." required placeholder="Ej: Lomito Completo" value="{{ old('nombre') }}">
+          <input type="text" id="nombre" name="nombre" maxlength="60" pattern="[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?: [\p{L}\p{M}\p{N}]+)*" title="El nombre solo puede contener letras, números y espacios." required placeholder="Ej: Lomito Completo 2" value="{{ old('nombre') }}">
           @error('nombre') <span class="error-texto">{{ $message }}</span> @enderror
         </div>
 
@@ -199,7 +199,7 @@
 
         <div class="grupo-campo">
           <label for="edit_nombre">Nombre del Producto:</label>
-          <input type="text" id="edit_nombre" name="nombre" pattern="\p{L}[\p{L}\p{M}]*(?: \p{L}[\p{L}\p{M}]*)*" title="El nombre solo puede contener letras y espacios." required>
+          <input type="text" id="edit_nombre" name="nombre" maxlength="60" pattern="[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?: [\p{L}\p{M}\p{N}]+)*" title="El nombre solo puede contener letras, números y espacios." required>
         </div>
 
         <div class="grupo-campo">

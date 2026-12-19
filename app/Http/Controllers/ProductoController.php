@@ -32,12 +32,12 @@ class ProductoController extends Controller
     public function registroProducto(Request $request)
     {
         $request->validate([
-            'nombre'          => ['required', 'string', 'max:60', 'regex:/^\p{L}[\p{L}\p{M}]*(?: \p{L}[\p{L}\p{M}]*)*$/u'],
+            'nombre'          => ['required', 'string', 'max:60', 'regex:/^[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?: [\p{L}\p{M}\p{N}]+)*$/u'],
             'precio'          => 'required|integer|min:0',
             'fk_id_categoria' => 'required|exists:categoria,id',
             'imagen'          => 'nullable|image|max:20240',
         ], [
-            'nombre.regex' => 'El nombre solo puede contener letras y espacios.',
+            'nombre.regex' => 'El nombre solo puede contener letras, números y espacios.',
         ]);
 
         $imagen = null;
@@ -59,12 +59,12 @@ class ProductoController extends Controller
     {
         $request->validate([
             'id'              => 'required|exists:productos,id',
-            'nombre'          => ['required', 'string', 'max:60', 'regex:/^\p{L}[\p{L}\p{M}]*(?: \p{L}[\p{L}\p{M}]*)*$/u'],
+            'nombre'          => ['required', 'string', 'max:60', 'regex:/^[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?: [\p{L}\p{M}\p{N}]+)*$/u'],
             'precio'          => 'required|integer|min:0',
             'fk_id_categoria' => 'required|exists:categoria,id',
             'imagen'          => 'nullable|image|max:20240',
         ], [
-            'nombre.regex' => 'El nombre solo puede contener letras y espacios.',
+            'nombre.regex' => 'El nombre solo puede contener letras, números y espacios.',
         ]);
 
         $producto = Producto::findOrFail($request->id);

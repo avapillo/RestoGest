@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use App\Support\AdminAccess;
 
 class UsuariosController extends Controller
@@ -82,7 +83,13 @@ class UsuariosController extends Controller
 
     $request->validate([
         'nombre'      => 'required|string|max:50',
-        'gmail'       => 'required|email|max:255|ends_with:@gmail.com|unique:usuarios,gmail',
+        'gmail'       => [
+            'required',
+            'email',
+            'max:255',
+            'ends_with:@gmail.com',
+            Rule::unique('usuarios', 'gmail')->withoutTrashed(),
+        ],
         'contrasenia' => 'required|string|min:8|confirmed',
         'roles'       => 'required|array|min:1',
         'roles.*'     => 'exists:rol_usuario,id_rol',
@@ -95,19 +102,39 @@ class UsuariosController extends Controller
         'roles.min'      => 'Debes seleccionar un rol para el nuevo usuario.',
     ]);
 
-    // 1. Crear el registro en la tabla 'usuarios'
-    $usuario = Usuarios::create([
-        'nombre' => $request->nombre,
-        'gmail'  => $request->gmail,
-        'contrasenia' => Hash::make($request->contrasenia),
-    ]);
+    // Verificar si el usuario existe y está eliminado
+    // Para restaurar el usuario eliminado y actualizar sus datos, usamos una transacción
+    $restaurado = DB::transaction(function () use ($request) {
+        $usuario = Usuarios::withTrashed()
+            ->where('gmail', $request->gmail)
+            ->lockForUpdate()
+            ->first();
+        $restaurado = $usuario?->trashed() ?? false;
+ // Restaurar el usuario eliminado y actualizar sus datos
+        if (!$usuario) {
+            $usuario = new Usuarios();
+        }
 
-    // 2. Insertar los roles en la tabla pivote 'usuario_roles'
-    if ($request->has('roles')) {
-        $usuario->roles()->attach($request->roles);
-    }
+        $usuario->nombre = $request->nombre;
+        $usuario->gmail = $request->gmail;
+        $usuario->contrasenia = Hash::make($request->contrasenia);
+// Guardar el usuario (ya sea nuevo o restaurado)
+        if ($restaurado) {
+            $usuario->restore();
+        } else {
+            $usuario->save();
+        }
+// Sincronizar roles en la tabla pivote 'usuario_roles'
+        $usuario->roles()->sync($request->roles);
 
-    return redirect()->route('usuario.index')->with('status', '¡Usuario registrado con éxito!');
+        return $restaurado;
+    });
+
+    $mensaje = $restaurado
+        ? '¡Usuario restaurado y actualizado con éxito!'
+        : '¡Usuario registrado con éxito!';
+
+    return redirect()->route('usuario.index')->with('status', $mensaje);
 }
 
     public function modificarUsuario(Request $request)
